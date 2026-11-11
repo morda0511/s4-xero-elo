@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EloChart } from "@/components/EloChart";
+import { Achievements } from "@/components/Achievements";
 import { Characters } from "@/components/Characters";
 import { MatchGrid } from "@/components/MatchGrid";
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { Avatar, DemoBanner, Form, RoleBadge, Stat, Streak, WinBar } from "@/components/ui";
+import { buildAchievements } from "@/lib/achievements";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { bestTeammate, favoriteVictim, nemesis } from "@/lib/elo";
 import { kd, nameColor, pct, playerHref, relative, signed } from "@/lib/format";
@@ -54,6 +56,10 @@ export default async function PlayerPage({
     );
   }
 
+  // Auszeichnungen zählen über die gesamte Laufzeit (nicht nur die gewählte Saison)
+  const career = await getDataset(ALL_TIME);
+  const careerPlayer = career.players.get(name) ?? p;
+  const achievements = buildAchievements({ p: careerPlayer, matches: career.matches });
   const roleInfo = ds.roles.get(name);
   const role = roleInfo?.role ?? null;
   const ranked = [...ds.players.values()].filter((x) => x.games >= ELO_CONFIG.minGamesForTier).sort((a, b) => b.elo - a.elo);
@@ -191,6 +197,8 @@ export default async function PlayerPage({
           />
         </aside>
       </div>
+
+      <Achievements items={achievements} />
 
       <Characters name={name} />
 
