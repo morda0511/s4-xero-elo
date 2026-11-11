@@ -9,6 +9,7 @@ import { DemoBanner, FlameIcon, Form, PlayerLink, RoleBadge, Streak, TrophyIcon 
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { kd, pct, signed } from "@/lib/format";
 import { ELO_CONFIG } from "@/lib/config";
+import { styleStats, type StyleStats } from "@/lib/style";
 import type { PlayerStats } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -27,13 +28,19 @@ const SORTS: Record<SortKey, (p: PlayerStats) => number> = {
 export default async function Leaderboard({
   searchParams,
 }: {
-  searchParams: Promise<{ season?: string; sort?: string; all?: string }>;
+  searchParams: Promise<{ season?: string; sort?: string; all?: string; view?: string }>;
 }) {
   const sp = await searchParams;
   const ds = await getDataset(sp.season);
   const q = seasonQuery(ds);
   const sort: SortKey = sp.sort && sp.sort in SORTS ? (sp.sort as SortKey) : "elo";
   const showAll = sp.all === "1";
+  const view: "table" | "style" = sp.view === "style" ? "style" : "table";
+  const styleMap = styleStats(ds.matches);
+  type StyleKey = "tdShare" | "dmgShare" | "dmgPerMin" | "ptsPerMin" | "kd";
+  const STYLE_KEYS: StyleKey[] = ["tdShare", "dmgShare", "dmgPerMin", "ptsPerMin", "kd"];
+  const styleSort: StyleKey = STYLE_KEYS.includes(sp.sort as StyleKey) ? (sp.sort as StyleKey) : "tdShare";
+  const sv = (name: string, k: StyleKey) => styleMap.get(name)?.[k as keyof StyleStats] as number | null | undefined;
 
   const all = [...ds.players.values()];
   const placed = all.filter((p) => p.games >= ELO_CONFIG.minGamesForTier);
@@ -77,6 +84,17 @@ export default async function Leaderboard({
       </Link>
     </th>
   );
+
+  const styleSortLink = (key: StyleKey, label: string) => (
+    <th className="num">
+      <Link href={`/?${q}&view=style&sort=${key}${showAll ? "&all=1" : ""}`} className={styleSort === key ? "sorted" : ""} scroll={false}>
+        {label}
+        {styleSort === key ? " ▾" : ""}
+      </Link>
+    </th>
+  );
+  const fmtPct = (v: number | null | undefined) => (v == null ? "–" : `${(v * 100).toFixed(1).replace(".", ",")} %`);
+  const fmtNum = (v: number | null | undefined, d = 0) => (v == null ? "–" : v.toFixed(d).replace(".", ","));
 
   return (
     <>
@@ -151,70 +169,122 @@ export default async function Leaderboard({
       <div className="home-grid section">
         <div className="home-left">
       <div className="card tight">
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th className="rank">#</th>
-                <th>Spieler</th>
-                {sortLink("elo", "ELO")}
-                <th className="num" title="ELO-Änderung in den letzten 10 Matches">Δ 10</th>
-                <th className="hide-sm">Rolle</th>
-                {sortLink("winrate", "Winrate")}
-                {sortLink("games", "Matches")}
-                <th className="hide-sm c-sm">S / N</th>
-                {sortLink("kd", "K/D", "num hide-sm")}
-                {sortLink("avgScore", "Ø Punkte", "num hide-sm c-md")}
-                {sortLink("mvps", "MVP", "num hide-sm c-lg2")}
-                {sortLink("peakElo", "Peak", "num hide-sm c-xl")}
-                <th className="hide-sm c-xl">Trend</th>
-                <th className="hide-sm c-lg">Form</th>
-                <th>Serie</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((p, i) => {
-                const r = eloRank.get(p.name);
-                return (
-                  <tr key={p.name}>
-                    <td className={`rank ${r && r <= 3 ? `r${r}` : ""}`}>{sort === "elo" ? (r ?? "–") : i + 1}</td>
-                    <td>
-                      <PlayerLink name={p.name} q={q} />
-                    </td>
-                    <td className="num elo">{p.elo}</td>
-                    <td className="num delta">
-                      {(() => {
-                        const d = p.history.slice(-10).reduce((s, h) => s + h.delta, 0);
-                        return <span className={d > 0 ? "pos" : d < 0 ? "neg" : "muted"}>{d > 0 ? `+${d}` : d}</span>;
-                      })()}
-                    </td>
-                    <td className="hide-sm">
-                      <RoleBadgeHover up={i >= 4} role={ds.roles.get(p.name)?.role} stats={ds.roles.get(p.name)} />
-                    </td>
-                    <td className="num">{pct(p.winrate)}</td>
-                    <td className="num">{p.games}</td>
-                    <td className="hide-sm c-sm">
-                      <span className="pos">{p.wins}</span> / <span className="neg">{p.losses}</span>
-                    </td>
-                    <td className="num hide-sm">{kd(p.kd)}</td>
-                    <td className="num hide-sm c-md">{p.avgScore.toFixed(0)}</td>
-                    <td className="num hide-sm c-lg2">{p.mvps}</td>
-                    <td className="num hide-sm c-xl muted">{p.peakElo}</td>
-                    <td className="hide-sm c-xl">
-                      <Sparkline points={p.history} />
-                    </td>
-                    <td className="hide-sm c-lg">
-                      <Form form={p.form.slice(-5)} />
-                    </td>
-                    <td>
-                      <Streak streak={p.streak} />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="card-bar">
+          <div className="seg">
+            <Link href={`/?${q}${showAll ? "&all=1" : ""}`} className={view === "table" ? "on" : undefined} scroll={false}>
+              Rangliste
+            </Link>
+            <Link href={`/?${q}&view=style${showAll ? "&all=1" : ""}`} className={view === "style" ? "on" : undefined} scroll={false}>
+              Spielstil
+            </Link>
+          </div>
+          {view === "style" && <span className="muted card-bar-note">Anteile am eigenen Team · nur Matches mit Xero-Details</span>}
         </div>
+        {view === "style" ? (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th className="rank">#</th>
+                  <th>Spieler</th>
+                  <th className="hide-sm">Rolle</th>
+                  {styleSortLink("tdShare", "TD-Anteil")}
+                  {styleSortLink("dmgShare", "DMG-Anteil")}
+                  {styleSortLink("dmgPerMin", "DMG/Min")}
+                  {styleSortLink("ptsPerMin", "PTS/Min")}
+                  {styleSortLink("kd", "K/D")}
+                  <th className="num hide-sm c-sm">Matches</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...(showAll ? all : placed)]
+                  .sort((a, b) => (sv(b.name, styleSort) ?? -1) - (sv(a.name, styleSort) ?? -1) || b.elo - a.elo)
+                  .map((p, i) => (
+                    <tr key={p.name}>
+                      <td className="rank">{i + 1}</td>
+                      <td>
+                        <PlayerLink name={p.name} q={q} />
+                      </td>
+                      <td className="hide-sm">
+                        <RoleBadgeHover up={i >= 4} role={ds.roles.get(p.name)?.role} stats={ds.roles.get(p.name)} />
+                      </td>
+                      <td className="num elo">{fmtPct(sv(p.name, "tdShare"))}</td>
+                      <td className="num">{fmtPct(sv(p.name, "dmgShare"))}</td>
+                      <td className="num">{fmtNum(sv(p.name, "dmgPerMin"))}</td>
+                      <td className="num">{fmtNum(sv(p.name, "ptsPerMin"), 2)}</td>
+                      <td className="num">{fmtNum(sv(p.name, "kd"), 2)}</td>
+                      <td className="num hide-sm c-sm muted">{styleMap.get(p.name)?.games ?? 0}</td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th className="rank">#</th>
+                  <th>Spieler</th>
+                  {sortLink("elo", "ELO")}
+                  <th className="num" title="ELO-Änderung in den letzten 10 Matches">Δ 10</th>
+                  <th className="hide-sm">Rolle</th>
+                  {sortLink("winrate", "Winrate")}
+                  {sortLink("games", "Matches")}
+                  <th className="hide-sm c-sm">S / N</th>
+                  {sortLink("kd", "K/D", "num hide-sm")}
+                  {sortLink("avgScore", "Ø Punkte", "num hide-sm c-md")}
+                  {sortLink("mvps", "MVP", "num hide-sm c-lg2")}
+                  {sortLink("peakElo", "Peak", "num hide-sm c-xl")}
+                  <th className="hide-sm c-xl">Trend</th>
+                  <th className="hide-sm c-lg">Form</th>
+                  <th>Serie</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((p, i) => {
+                  const r = eloRank.get(p.name);
+                  return (
+                    <tr key={p.name}>
+                      <td className={`rank ${r && r <= 3 ? `r${r}` : ""}`}>{sort === "elo" ? (r ?? "–") : i + 1}</td>
+                      <td>
+                        <PlayerLink name={p.name} q={q} />
+                      </td>
+                      <td className="num elo">{p.elo}</td>
+                      <td className="num delta">
+                        {(() => {
+                          const d = p.history.slice(-10).reduce((s, h) => s + h.delta, 0);
+                          return <span className={d > 0 ? "pos" : d < 0 ? "neg" : "muted"}>{d > 0 ? `+${d}` : d}</span>;
+                        })()}
+                      </td>
+                      <td className="hide-sm">
+                        <RoleBadgeHover up={i >= 4} role={ds.roles.get(p.name)?.role} stats={ds.roles.get(p.name)} />
+                      </td>
+                      <td className="num">{pct(p.winrate)}</td>
+                      <td className="num">{p.games}</td>
+                      <td className="hide-sm c-sm">
+                        <span className="pos">{p.wins}</span> / <span className="neg">{p.losses}</span>
+                      </td>
+                      <td className="num hide-sm">{kd(p.kd)}</td>
+                      <td className="num hide-sm c-md">{p.avgScore.toFixed(0)}</td>
+                      <td className="num hide-sm c-lg2">{p.mvps}</td>
+                      <td className="num hide-sm c-xl muted">{p.peakElo}</td>
+                      <td className="hide-sm c-xl">
+                        <Sparkline points={p.history} />
+                      </td>
+                      <td className="hide-sm c-lg">
+                        <Form form={p.form.slice(-5)} />
+                      </td>
+                      <td>
+                        <Streak streak={p.streak} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          )}
       <p className="sub" style={{ fontSize: 13, padding: "10px 14px 12px", margin: 0 }}>
         {showAll ? (
           <Link className="link" href={`/?${q}&sort=${sort}`}>

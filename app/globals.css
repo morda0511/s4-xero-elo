@@ -285,6 +285,10 @@ tr.best-row td { background: oklch(0.85 0.16 85 / 6%); }
 .combo-value .player-cell { font-size: 17px; }
 @media (max-width: 1100px) { .split-grid { grid-template-columns: 1fr; } .split-side { position: static; } }
 
+/* Umschalter in der Tabellenkarte */
+.card-bar { display: flex; align-items: center; gap: 14px; padding: 12px 14px 4px; flex-wrap: wrap; }
+.card-bar-note { font-size: 14px; }
+
 /* ---------- Tabellen ---------- */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
