@@ -21,8 +21,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <nav className="nav">
           <div className="container nav-inner">
             <Link href="/" className="brand">
-              <span className="logo">S4</span>
-              <span className="txt text-neon">XERO ELO</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.png" alt="Xero Academia" width={200} height={56} className="brand-logo" />
             </Link>
             <NavLinks />
           </div>

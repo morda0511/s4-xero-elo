@@ -80,6 +80,7 @@ a.link:hover { text-decoration: underline; }
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 .brand .txt { font-family: var(--font-display); font-size: 18px; font-weight: 900; letter-spacing: 0.1em; }
+.brand-logo { height: 56px; width: auto; display: block; filter: drop-shadow(0 0 10px oklch(0.82 0.15 200 / 35%)); }
 .nav-links { display: flex; gap: 4px; flex: 1; }
 .nav-links a {
   flex: none; padding: 6px 12px; color: var(--muted);
@@ -309,6 +310,6 @@ td.num, th.num { text-align: right; }
   .match-row .side.right { align-items: flex-start; text-align: left; }
   .score { text-align: left; }
   .teams { grid-template-columns: 1fr; }
-  .brand .txt { display: none; }
+  .brand-logo { height: 38px; }
   .hero { padding: 22px 14px; }
 }
