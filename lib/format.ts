@@ -13,6 +13,17 @@ export function dateTime(iso: string) {
   });
 }
 
+/** Nur das Datum (die Uhrzeit ist bei vielen Matches nur ein Platzhalter). */
+export function dateShort(iso: string) {
+  return new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "Europe/Berlin" });
+}
+
+/** Schlüssel + Überschrift für die Gruppierung nach Tag. */
+export const dayKey = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+export function dayLabel(iso: string) {
+  return new Date(iso).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" });
+}
+
 export function relative(iso: string) {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
   if (diff < 3600) return `vor ${Math.max(1, Math.round(diff / 60))} Min.`;

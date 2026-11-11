@@ -209,6 +209,35 @@ h2::before { content: "◆ "; color: var(--accent2); }
 .card.hot::before { border-color: oklch(0.78 0.17 60 / 55%); }
 @media (prefers-reduced-motion: reduce) { .fire-video { display: none; } }
 
+/* ---------- Unterseiten: Kopfbereich, Match-Raster, Profil ---------- */
+.page-hero { margin-bottom: 20px; padding: 6px 4px 0; }
+.page-hero .hero-top { align-items: flex-end; }
+.filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.filter-bar form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.chips-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.day-groups { display: grid; gap: 26px; }
+.day-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; }
+.day-head::before { content: none; }
+.day-head small { font-family: var(--font-body); font-size: 14px; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.day-head::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-strong), transparent); }
+.match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 10px; }
+.match-grid .match-row { margin: 0; padding: 14px 18px; background: oklch(0.17 0.04 268 / 78%); backdrop-filter: blur(6px); border-left: 2px solid var(--line-strong); }
+.match-grid .match-row:hover { background: oklch(0.22 0.05 262 / 85%); border-left-color: var(--accent); }
+.profile-hero .hero-profile { gap: 22px; }
+.profile-hero .hero-profile .level-logo, .profile-hero .hero-profile .avatar { width: 84px; height: 84px; }
+.profile-right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.profile-elo { text-align: right; }
+.profile-elo .hero-elo { font-size: 54px; text-shadow: 0 0 24px currentColor; }
+.rank-progress { margin-top: 18px; padding: 12px 16px; background: oklch(0.14 0.03 270 / 55%); border: 1px solid var(--line); }
+.rank-progress-top { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 8px; }
+.stats8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 1500px) { .stats8 { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .stats8 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stats8 .stat .value { font-size: 22px; white-space: nowrap; }
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: stretch; }
+.profile-side { display: grid; gap: 16px; align-content: start; }
+.profile-side .stat .value a:hover { text-decoration: underline; }
+
 /* ---------- Tabellen ---------- */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -250,7 +279,6 @@ td.num, th.num { text-align: right; }
 .slot.empty { opacity: 0.35; }
 .slot img { width: 36px; height: 36px; object-fit: contain; }
 .level-logo { flex: none; object-fit: contain; display: block; }
-.hero-profile .level-logo { width: 72px; height: 72px; }
 .elo { font-family: var(--font-display); font-weight: 900; font-size: 16px; }
 .pos { color: var(--win); } .neg { color: var(--loss); } .muted { color: var(--muted); }
 
@@ -261,7 +289,7 @@ td.num, th.num { text-align: right; }
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 .tier i { width: 7px; height: 7px; display: inline-block; transform: rotate(45deg); }
-.form { display: inline-flex; gap: 4px; }
+.form { display: inline-flex; flex-wrap: wrap; gap: 4px; max-width: 100%; }
 .form b {
   width: 22px; height: 22px; display: grid; place-items: center; font-family: var(--font-display); font-size: 9px; font-weight: 900; color: var(--bg);
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
@@ -312,10 +340,14 @@ td.num, th.num { text-align: right; }
 @container tbl (max-width: 819px) { .c-sm { display: none; } }
 @media (max-width: 1280px) { .podium { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1100px) {
+  .profile-grid { grid-template-columns: 1fr; }
+  .profile-right { align-items: flex-start; }
+  .profile-elo { text-align: left; }
   .home-grid { grid-template-columns: 1fr; }
   .hero-side { align-items: flex-start; }
   .hero-chips { justify-content: flex-start; }
 }
+@media (max-width: 520px) { .match-grid { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
   .podium { grid-template-columns: 1fr; }
   .pod-cell { order: var(--rank, 9); }

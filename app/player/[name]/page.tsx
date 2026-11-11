@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EloChart } from "@/components/EloChart";
-import { MatchRow } from "@/components/MatchRow";
+import { MatchGrid } from "@/components/MatchGrid";
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { Avatar, DemoBanner, Form, Stat, Streak, TierBadge, WinBar } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
@@ -103,61 +103,66 @@ export default async function PlayerPage({
   return (
     <>
       <DemoBanner demo={ds.demo} />
-      <div className="page-head">
-        <div className="hero-profile">
-          <Avatar name={name} />
-          <div>
-            <h1>{name}</h1>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6, flexWrap: "wrap" }}>
-              <TierBadge tier={tier} />
-              {rank > 0 && <span className="chip">#{rank} von {ranked.length}</span>}
-              {p.lastPlayed && <span className="chip">zuletzt {relative(p.lastPlayed)}</span>}
+      <section className="page-hero profile-hero">
+        <div className="hero-top">
+          <div className="hero-profile">
+            <Avatar name={name} size={84} />
+            <div>
+              <p className="kicker">{ds.season ? ds.season.name : "Allzeit"} · Spielerprofil</p>
+              <h1>{name}</h1>
+              <div className="chips-row">
+                <TierBadge tier={tier} />
+                {rank > 0 && (
+                  <span className="chip">
+                    #{rank} von {ranked.length}
+                  </span>
+                )}
+                {p.lastPlayed && <span className="chip">zuletzt {relative(p.lastPlayed)}</span>}
+              </div>
             </div>
           </div>
-          <div style={{ marginLeft: 8 }}>
-            <div className="hero-elo" style={{ color: tier.color }}>
-              {p.elo}
+          <div className="profile-right">
+            <div className="profile-elo">
+              <div className="hero-elo" style={{ color: tier.color }}>
+                {p.elo}
+              </div>
+              <div className="muted">ELO · Peak {p.peakElo}</div>
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>
-              ELO · Peak {p.peakElo}
+            <div className="filter-bar">
+              <Link href={`/h2h?a=${encodeURIComponent(name)}&${q}`}>
+                <button>Vergleichen</button>
+              </Link>
+              <Suspense>
+                <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
+              </Suspense>
             </div>
           </div>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <Link href={`/h2h?a=${encodeURIComponent(name)}&${q}`}>
-            <button>Vergleichen</button>
-          </Link>
-          <Suspense>
-            <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
-          </Suspense>
-        </div>
-      </div>
 
-      {tier === UNRANKED ? (
-        <div className="card" style={{ marginBottom: 16 }}>
-          Noch {ELO_CONFIG.minGamesForTier - p.games} Platzierungs-Match(es) bis zum ersten Rang.
-        </div>
-      ) : (
-        prog.next && (
-          <div className="card" style={{ marginBottom: 16 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 8 }}>
-              <span>
-                Nächster Rang: <b style={{ color: prog.next.color }}>{prog.next.name}</b>
-              </span>
-              <span className="muted">noch {prog.missing} ELO</span>
+        {tier === UNRANKED ? (
+          <p className="muted rank-progress">Noch {ELO_CONFIG.minGamesForTier - p.games} Platzierungs-Match(es) bis zum ersten Rang.</p>
+        ) : (
+          prog.next && (
+            <div className="rank-progress">
+              <div className="rank-progress-top">
+                <span>
+                  Nächster Rang: <b style={{ color: prog.next.color }}>{prog.next.name}</b>
+                </span>
+                <span className="muted">noch {prog.missing} ELO</span>
+              </div>
+              <div className="bar">
+                <span style={{ width: `${prog.progress * 100}%`, background: prog.next.color }} />
+              </div>
             </div>
-            <div className="bar">
-              <span style={{ width: `${prog.progress * 100}%`, background: prog.next.color }} />
-            </div>
-          </div>
-        )
-      )}
+          )
+        )}
+      </section>
 
-      <div className="grid g4">
+      <div className="grid stats8">
         <Stat label="Winrate" value={pct(p.winrate)} hint={`${p.wins} S · ${p.losses} N${p.draws ? ` · ${p.draws} U` : ""}`} />
         <Stat label="Matches" value={p.games} hint={<Form form={p.form} />} />
         <Stat label="K/D" value={kd(p.kd)} hint={`${p.kills} Kills · ${p.deaths} Tode`} />
-        <Stat label="Ø Punkte" value={p.avgScore.toFixed(0)} hint={`${p.touchdowns} Touchdowns · ${p.mvps}× MVP`} />
+        <Stat label="Ø Punkte" value={p.avgScore.toFixed(0)} hint={`${p.touchdowns} TD · ${p.mvps}× MVP`} />
         <Stat label="Aktuelle Serie" value={<Streak streak={p.streak} />} hint={`Beste: ${p.bestWinStreak} Siege`} />
         <Stat label="ELO-Spanne" value={`${p.lowestElo}–${p.peakElo}`} hint="Tiefst- und Höchstwert" />
         <Stat
@@ -168,27 +173,28 @@ export default async function PlayerPage({
         <Stat label="MVP-Quote" value={pct(p.games ? p.mvps / p.games : 0)} hint="höchster Score im Match" />
       </div>
 
-      <div className="section card">
-        <h2>ELO-Verlauf</h2>
-        <EloChart series={[{ name, color: nameColor(name), points: p.history }]} start={ELO_CONFIG.startElo} />
-      </div>
-
-      <div className="section grid g4">
-        <Stat
-          label="Bester Mitspieler"
-          value={mate ? <Link href={playerHref(mate.name, q)}>{mate.name}</Link> : "–"}
-          hint={mate ? `${pct(mate.wins / mate.games)} Winrate in ${mate.games} Matches` : "min. 3 gemeinsame Matches"}
-        />
-        <Stat
-          label="Angstgegner"
-          value={nem ? <Link href={playerHref(nem.name, q)}>{nem.name}</Link> : "–"}
-          hint={nem ? `nur ${pct(nem.wins / nem.games)} Siege in ${nem.games} Duellen` : "min. 3 Duelle"}
-        />
-        <Stat
-          label="Lieblingsgegner"
-          value={victim ? <Link href={playerHref(victim.name, q)}>{victim.name}</Link> : "–"}
-          hint={victim ? `${pct(victim.wins / victim.games)} Siege in ${victim.games} Duellen` : "min. 3 Duelle"}
-        />
+      <div className="profile-grid section">
+        <div className="card">
+          <h2>ELO-Verlauf</h2>
+          <EloChart series={[{ name, color: nameColor(name), points: p.history }]} start={ELO_CONFIG.startElo} />
+        </div>
+        <aside className="profile-side">
+          <Stat
+            label="Bester Mitspieler"
+            value={mate ? <Link href={playerHref(mate.name, q)}>{mate.name}</Link> : "–"}
+            hint={mate ? `${pct(mate.wins / mate.games)} Winrate in ${mate.games} Matches` : "min. 3 gemeinsame Matches"}
+          />
+          <Stat
+            label="Angstgegner"
+            value={nem ? <Link href={playerHref(nem.name, q)}>{nem.name}</Link> : "–"}
+            hint={nem ? `nur ${pct(nem.wins / nem.games)} Siege in ${nem.games} Duellen` : "min. 3 Duelle"}
+          />
+          <Stat
+            label="Lieblingsgegner"
+            value={victim ? <Link href={playerHref(victim.name, q)}>{victim.name}</Link> : "–"}
+            hint={victim ? `${pct(victim.wins / victim.games)} Siege in ${victim.games} Duellen` : "min. 3 Duelle"}
+          />
+        </aside>
       </div>
 
       <div className="section grid g2">
@@ -196,19 +202,17 @@ export default async function PlayerPage({
         {relTable("Gegner", byGames(p.opponents), "Winrate gegen")}
       </div>
 
-      <div className="section card tight">
-        <h2 style={{ padding: "16px 16px 4px" }}>Match-Historie</h2>
-        {myMatches.slice(0, 30).map((m) => (
-          <MatchRow key={m.id} m={m} focus={name} q={q} />
-        ))}
-        {myMatches.length > 30 && (
-          <p style={{ padding: 16, margin: 0 }}>
+      <section className="section">
+        <h2>Match-Historie</h2>
+        <MatchGrid matches={myMatches.slice(0, 36)} focus={name} q={q} />
+        {myMatches.length > 36 && (
+          <p style={{ marginTop: 16 }}>
             <Link className="link" href={`/matches?player=${encodeURIComponent(name)}&${q}`}>
               Alle {myMatches.length} Matches ansehen →
             </Link>
           </p>
         )}
-      </div>
+      </section>
     </>
   );
 }

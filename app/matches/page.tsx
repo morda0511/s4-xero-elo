@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { MatchRow } from "@/components/MatchRow";
+import { MatchGrid } from "@/components/MatchGrid";
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { DemoBanner } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
@@ -8,7 +8,7 @@ import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Matches" };
 
-const PER_PAGE = 40;
+const PER_PAGE = 48;
 
 export default async function Matches({
   searchParams,
@@ -28,9 +28,7 @@ export default async function Matches({
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
-  const upsets = ds.matches.filter(
-    (m) => m.winner && (m.winner === "A" ? m.winProbA : 1 - m.winProbA) < 0.3,
-  ).length;
+  const upsets = ds.matches.filter((m) => m.winner && (m.winner === "A" ? m.winProbA : 1 - m.winProbA) < 0.3).length;
 
   const href = (p: number) => {
     const u = new URLSearchParams({ season: ds.season?.id ?? ALL_TIME });
@@ -43,54 +41,58 @@ export default async function Matches({
   return (
     <>
       <DemoBanner demo={ds.demo} />
-      <div className="page-head">
-        <div>
-          <h1>Matches</h1>
-          <p className="sub">
-            {list.length} Matches · {upsets} Überraschungssiege (Außenseiter mit unter 30 % Siegchance)
-          </p>
+      <section className="page-hero">
+        <div className="hero-top">
+          <div>
+            <p className="kicker">{ds.season ? ds.season.name : "Allzeit"} · Match-Historie</p>
+            <h1>Matches</h1>
+            <p className="sub">
+              {list.length} Matches · {upsets} Überraschungssiege
+            </p>
+          </div>
+          <div className="filter-bar">
+            <form>
+              <input type="hidden" name="season" value={ds.season?.id ?? ALL_TIME} />
+              <select name="player" defaultValue={sp.player ?? ""}>
+                <option value="">Alle Spieler</option>
+                {players.map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+              <select name="map" defaultValue={sp.map ?? ""}>
+                <option value="">Alle Maps</option>
+                {maps.map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+              <button className="primary" type="submit">
+                Filtern
+              </button>
+              {(sp.player || sp.map) && (
+                <Link className="link" href={`/matches?${q}`}>
+                  Zurücksetzen
+                </Link>
+              )}
+            </form>
+            <Suspense>
+              <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
+            </Suspense>
+          </div>
         </div>
-        <Suspense>
-          <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
-        </Suspense>
-      </div>
+      </section>
 
-      <form className="card" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
-        <input type="hidden" name="season" value={ds.season?.id ?? ALL_TIME} />
-        <select name="player" defaultValue={sp.player ?? ""}>
-          <option value="">Alle Spieler</option>
-          {players.map((p) => (
-            <option key={p}>{p}</option>
-          ))}
-        </select>
-        <select name="map" defaultValue={sp.map ?? ""}>
-          <option value="">Alle Maps</option>
-          {maps.map((m) => (
-            <option key={m}>{m}</option>
-          ))}
-        </select>
-        <button className="primary" type="submit">
-          Filtern
-        </button>
-        {(sp.player || sp.map) && (
-          <Link className="link" href={`/matches?${q}`} style={{ alignSelf: "center" }}>
-            Zurücksetzen
-          </Link>
-        )}
-      </form>
-
-      <div className="card tight">
-        {shown.length ? (
-          shown.map((m) => <MatchRow key={m.id} m={m} focus={sp.player} q={q} />)
-        ) : (
-          <p className="muted" style={{ padding: 16 }}>
+      {shown.length ? (
+        <MatchGrid matches={shown} focus={sp.player} q={q} />
+      ) : (
+        <div className="card">
+          <p className="muted" style={{ margin: 0 }}>
             Keine Matches gefunden.
           </p>
-        )}
-      </div>
+        </div>
+      )}
 
       {pages > 1 && (
-        <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 16, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 20, alignItems: "center" }}>
           {page > 1 && (
             <Link href={href(page - 1)}>
               <button>← Neuer</button>

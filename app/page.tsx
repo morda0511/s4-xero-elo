@@ -241,7 +241,7 @@ export default async function Leaderboard({
             </div>
             <div className="match-list">
               {recent.map((m) => (
-                <MatchRow key={m.id} m={m} q={q} />
+                <MatchRow key={m.id} m={m} q={q} showDate />
               ))}
             </div>
           </div>

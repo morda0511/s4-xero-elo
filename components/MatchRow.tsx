@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { dateTime, playerHref } from "@/lib/format";
+import { dateShort, playerHref } from "@/lib/format";
 import type { ProcessedMatch } from "@/lib/types";
 
 /** Kompakte Match-Zeile. `focus` hebt einen Spieler + seine ELO-Änderung hervor. */
-export function MatchRow({ m, focus, q }: { m: ProcessedMatch; focus?: string; q?: string }) {
+export function MatchRow({ m, focus, q, showDate = false }: { m: ProcessedMatch; focus?: string; q?: string; showDate?: boolean }) {
   const side = (team: "A" | "B") =>
     m.players
       .filter((p) => p.team === team)
@@ -27,8 +27,7 @@ export function MatchRow({ m, focus, q }: { m: ProcessedMatch; focus?: string; q
         <span className="muted"> : </span>
         <span className={m.winner === "B" ? "team-b" : ""}>{m.scoreB}</span>
         <small>
-          {dateTime(m.playedAt)}
-          {m.map ? ` · ${m.map}` : ""}
+          {[showDate ? dateShort(m.playedAt) : null, m.map].filter(Boolean).join(" · ")}
           {fd && (
             <>
               {" · "}
