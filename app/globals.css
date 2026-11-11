@@ -193,17 +193,16 @@ h2::before { content: "◆ "; color: var(--accent2); }
 .home-right .score { min-width: 72px; font-size: 20px; }
 .home-right .match-row .side { font-size: 15px; }
 
-/* ---------- Feuer (Gerade heiß): Video über dem oberen Kartenrand ---------- */
+/* ---------- Feuer (Gerade heiß): Video unten IN der Karte, halbdurchsichtig, Text bleibt lesbar ---------- */
 .fire-video {
-  position: absolute; left: 0; width: 100%; bottom: calc(100% - 3px); height: auto; z-index: 0; pointer-events: none;
-  mix-blend-mode: screen; opacity: 0.95;
-  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%), linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to top, #000 55%, transparent 100%), linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
-  mask-composite: intersect;
+  position: absolute; left: 0; bottom: 0; width: 100%; height: auto; z-index: 0; pointer-events: none;
+  mix-blend-mode: screen; opacity: 0.8; filter: saturate(1.15);
+  /* nicht über die abgeschrägte Ecke unten links hinaus */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  -webkit-mask-image: linear-gradient(to top, #000 50%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 50%, transparent 100%);
 }
-/* Karte liegt ÜBER dem Feuer, das Feuer kommt hinter dem oberen Rand hervor */
-.pod-cell .card { position: relative; z-index: 1; }
+.card.hot > *:not(.fire-video) { position: relative; z-index: 1; }
 .card.hot::before { border-color: oklch(0.78 0.17 60 / 55%); }
 @media (prefers-reduced-motion: reduce) { .fire-video { display: none; } }
 

@@ -100,8 +100,8 @@ export default async function Leaderboard({
               const hot = hotInfo(p);
               return (
                 <div key={p.name} className={`pod-cell ${pos === 1 ? "p1" : ""}`} style={{ "--rank": pos } as React.CSSProperties}>
-                  {hot && <FireVideo />}
                   <div className={`card ${hot ? "hot" : ""}`}>
+                    {hot && <FireVideo />}
                   <div className="pod-top">
                     <span className="pod-rank">#{pos}</span>
                     {pos === 1 ? <TrophyIcon className="streak-hot" /> : null}
