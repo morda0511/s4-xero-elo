@@ -137,7 +137,7 @@ export default async function Leaderboard({
                     <PlayerLink name={p.name} q={q} loadout={false} />
                   </div>
                   <div className="pod-elo">
-                    <RoleBadgeHover role={ds.roles.get(p.name)?.role} stats={ds.roles.get(p.name)} />
+                    <RoleBadge role={ds.roles.get(p.name)?.role} />
                     <span className="elo">{p.elo}</span>
                   </div>
                   <div className="pod-stats">

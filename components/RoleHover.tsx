@@ -1,5 +1,5 @@
 import { RoleBadge } from "@/components/ui";
-import { ROLE_COLOR, ROLE_INFO, type Role, type RoleStats } from "@/lib/roles";
+import { ROLE_COLOR, type Role, type RoleStats } from "@/lib/roles";
 
 const AXES: { key: keyof RoleStats["index"]; label: string }[] = [
   { key: "offense", label: "Offense" },
@@ -24,7 +24,7 @@ const pt = (i: number, v: number) => {
 function Radar({ stats, color }: { stats: RoleStats; color: string }) {
   const poly = AXES.map((a, i) => pt(i, stats.index[a.key]).join(",")).join(" ");
   return (
-    <svg viewBox="0 0 196 196" width="196" height="196" role="img" aria-label="Rollen-Netzdiagramm" style={{ display: "block", margin: "0 auto" }}>
+    <svg viewBox="0 0 196 196" width="100%" style={{ display: "block", margin: "0 auto", maxWidth: 360 }} role="img" aria-label="Rollen-Netzdiagramm">
       {[0.5, 1, 1.5, 2].map((ring) => (
         <polygon
           key={ring}
@@ -72,11 +72,7 @@ export function RoleBadgeHover({ role, stats, up = false }: { role: Role | null 
         <b style={{ color }} className="role-card-title">
           {role}
         </b>
-        <span className="role-card-info">{ROLE_INFO[role]}</span>
         <Radar stats={stats} color={color} />
-        <small className="muted">
-          Wert 1,0 = Schnitt des eigenen Teams · {stats.games} Matches mit Xero-Details
-        </small>
       </span>
     </span>
   );
