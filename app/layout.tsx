@@ -8,8 +8,15 @@ const orbitron = Orbitron({ subsets: ["latin"], weight: ["500", "700", "900"], v
 const rajdhani = Rajdhani({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-rajdhani", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "S4 Xero ELO", template: "%s · S4 Xero ELO" },
-  description: "ELO-Rangliste, Spielerprofile, Head-to-Head und Team-Balancer für S4 League Touchdown auf Xero.",
+  title: { default: "Xero Academia – ELO", template: "%s · Xero Academia" },
+  description: "ELO-Rangliste, Spielerprofile, Spielabende, Duos & Teams für S4 League Touchdown auf Xero.",
+  openGraph: {
+    title: "Xero Academia – ELO",
+    description: "Rangliste, Spielabende und Statistiken unserer S4-League-Crew.",
+    images: [{ url: "/og.jpg", width: 1200, height: 630 }],
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
 };
 
 export const viewport: Viewport = { themeColor: "#0b0d1c", colorScheme: "dark" };

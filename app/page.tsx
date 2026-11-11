@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Sparkline } from "@/components/EloChart";
 import { MatchRow } from "@/components/MatchRow";
 import { FireVideo } from "@/components/FireVideo";
+import { RoleBadgeHover } from "@/components/RoleHover";
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { DemoBanner, FlameIcon, Form, PlayerLink, RoleBadge, Streak, TrophyIcon } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
@@ -118,7 +119,7 @@ export default async function Leaderboard({
                     <PlayerLink name={p.name} q={q} loadout={false} />
                   </div>
                   <div className="pod-elo">
-                    <RoleBadge role={ds.roles.get(p.name)?.role} />
+                    <RoleBadgeHover role={ds.roles.get(p.name)?.role} stats={ds.roles.get(p.name)} />
                     <span className="elo">{p.elo}</span>
                   </div>
                   <div className="pod-stats">
@@ -188,7 +189,7 @@ export default async function Leaderboard({
                       })()}
                     </td>
                     <td className="hide-sm">
-                      <RoleBadge role={ds.roles.get(p.name)?.role} />
+                      <RoleBadgeHover up={i >= 4} role={ds.roles.get(p.name)?.role} stats={ds.roles.get(p.name)} />
                     </td>
                     <td className="num">{pct(p.winrate)}</td>
                     <td className="num">{p.games}</td>
