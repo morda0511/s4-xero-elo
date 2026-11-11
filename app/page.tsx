@@ -4,10 +4,10 @@ import { Sparkline } from "@/components/EloChart";
 import { MatchRow } from "@/components/MatchRow";
 import { FireVideo } from "@/components/FireVideo";
 import { SeasonPicker } from "@/components/SeasonPicker";
-import { DemoBanner, FlameIcon, Form, PlayerLink, Streak, TierBadge, TrophyIcon } from "@/components/ui";
+import { DemoBanner, FlameIcon, Form, PlayerLink, RoleBadge, Streak, TrophyIcon } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { kd, pct, signed } from "@/lib/format";
-import { UNRANKED, tierFor } from "@/lib/tiers";
+import { ELO_CONFIG } from "@/lib/config";
 import type { PlayerStats } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +35,7 @@ export default async function Leaderboard({
   const showAll = sp.all === "1";
 
   const all = [...ds.players.values()];
-  const placed = all.filter((p) => tierFor(p.elo, p.games) !== UNRANKED);
+  const placed = all.filter((p) => p.games >= ELO_CONFIG.minGamesForTier);
   const list = (showAll ? all : placed).sort((a, b) => SORTS[sort](b) - SORTS[sort](a) || b.elo - a.elo);
   const eloRank = new Map([...placed].sort((a, b) => b.elo - a.elo).map((p, i) => [p.name, i + 1]));
 
@@ -118,7 +118,7 @@ export default async function Leaderboard({
                     <PlayerLink name={p.name} q={q} loadout={false} />
                   </div>
                   <div className="pod-elo">
-                    <TierBadge elo={p.elo} games={p.games} />
+                    <RoleBadge role={ds.roles.get(p.name)?.role} />
                     <span className="elo">{p.elo}</span>
                   </div>
                   <div className="pod-stats">
@@ -158,7 +158,7 @@ export default async function Leaderboard({
                 <th>Spieler</th>
                 {sortLink("elo", "ELO")}
                 <th className="num" title="ELO-Änderung in den letzten 10 Matches">Δ 10</th>
-                <th className="hide-sm">Rang</th>
+                <th className="hide-sm">Rolle</th>
                 {sortLink("winrate", "Winrate")}
                 {sortLink("games", "Matches")}
                 <th className="hide-sm c-sm">S / N</th>
@@ -188,7 +188,7 @@ export default async function Leaderboard({
                       })()}
                     </td>
                     <td className="hide-sm">
-                      <TierBadge elo={p.elo} games={p.games} />
+                      <RoleBadge role={ds.roles.get(p.name)?.role} />
                     </td>
                     <td className="num">{pct(p.winrate)}</td>
                     <td className="num">{p.games}</td>

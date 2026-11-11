@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { nameColor, playerHref } from "@/lib/format";
 import { charactersOf, levelImage, levelOf, type LoadoutItem } from "@/lib/levels";
-import { tierFor, type Tier } from "@/lib/tiers";
+import { MIN_ROLE_GAMES, ROLE_COLOR, ROLE_INFO, type Role } from "@/lib/roles";
 
 export function Avatar({ name, size }: { name: string; size?: number }) {
   const level = levelOf(name);
@@ -80,12 +80,21 @@ export function PlayerLink({ name, q, avatar = true, loadout = true }: { name: s
   );
 }
 
-export function TierBadge({ tier, elo, games }: { tier?: Tier; elo?: number; games?: number }) {
-  const t = tier ?? tierFor(elo ?? 0, games ?? 0);
+/** Rolle (Spielstil) statt Skill-Rang, wie auf der alten Seite. */
+export function RoleBadge({ role }: { role: Role | null | undefined }) {
+  if (!role) {
+    return (
+      <span className="tier" style={{ color: "var(--muted)", borderColor: "var(--line-strong)", background: "oklch(0.14 0.03 270 / 60%)" }} title={`Eine Rolle gibt es ab ${MIN_ROLE_GAMES} Matches mit Xero-Details`}>
+        <i style={{ background: "var(--muted)" }} />
+        Rolle offen
+      </span>
+    );
+  }
+  const color = ROLE_COLOR[role];
   return (
-    <span className="tier" style={{ color: t.color, borderColor: t.color, background: "oklch(0.14 0.03 270 / 60%)" }}>
-      <i style={{ background: t.color }} />
-      {t.name}
+    <span className="tier" style={{ color, borderColor: color, background: "oklch(0.14 0.03 270 / 60%)" }} title={ROLE_INFO[role]}>
+      <i style={{ background: color }} />
+      {role}
     </span>
   );
 }

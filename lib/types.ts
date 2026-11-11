@@ -24,6 +24,8 @@ export interface Match {
   mode?: string | null; // "TD"
   scoreA: number;
   scoreB: number;
+  /** Optional: Sieger laut Quelle (sonst aus dem Spielstand abgeleitet). */
+  winner?: Team | null;
   players: MatchPlayer[];
 }
 

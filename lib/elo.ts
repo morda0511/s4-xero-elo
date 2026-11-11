@@ -47,14 +47,17 @@ export interface EloResult {
  * Weil alles aus den Rohdaten neu gerechnet wird, können Formel,
  * Saisons und Korrekturen jederzeit geändert werden, ohne Daten zu migrieren.
  */
-export function processMatches(input: Match[], cfg = ELO_CONFIG): EloResult {
+export function processMatches(input: Match[], cfg = ELO_CONFIG, warmup: Match[] = []): EloResult {
   const matches = [...input].sort(
     (a, b) => new Date(a.playedAt).getTime() - new Date(b.playedAt).getTime() || a.id.localeCompare(b.id),
   );
   const players = new Map<string, PlayerStats>();
+  // Die ELO läuft über alle Seasons durch: frühere Matches (Vorlauf) bestimmen nur den Startwert, zählen aber nicht in die Statistik.
+  const startRating = new Map<string, number>();
+  if (warmup.length) for (const [n, p] of processMatches(warmup, cfg).players) startRating.set(n, p.elo);
   const get = (n: string) => {
     let p = players.get(n);
-    if (!p) players.set(n, (p = emptyStats(n, cfg.startElo)));
+    if (!p) players.set(n, (p = emptyStats(n, startRating.get(n) ?? cfg.startElo)));
     return p;
   };
   const out: ProcessedMatch[] = [];
@@ -67,10 +70,7 @@ export function processMatches(input: Match[], cfg = ELO_CONFIG): EloResult {
     const avgA = avg(teamA.map((p) => get(p.name).elo));
     const avgB = avg(teamB.map((p) => get(p.name).elo));
     const eA = expected(avgA, avgB);
-    const winner: Team | null = m.scoreA > m.scoreB ? "A" : m.scoreB > m.scoreA ? "B" : null;
-    const diff = Math.abs(m.scoreA - m.scoreB);
-    const marginMult = 1 + cfg.marginWeight * (Math.log1p(Math.min(diff, cfg.marginCap)) / Math.log1p(cfg.marginCap));
-
+    const winner: Team | null = m.winner !== undefined ? m.winner : m.scoreA > m.scoreB ? "A" : m.scoreB > m.scoreA ? "B" : null;
     // MVP = höchster Score im Match
     const top = Math.max(...m.players.map((p) => p.score ?? 0));
     const deltas: ProcessedMatch["deltas"] = {};
@@ -79,16 +79,11 @@ export function processMatches(input: Match[], cfg = ELO_CONFIG): EloResult {
       const st = get(mp.name);
       const mine = mp.team === "A" ? teamA : teamB;
       const theirs = mp.team === "A" ? teamB : teamA;
-      const exp = mp.team === "A" ? eA : 1 - eA;
+      // Wie auf der alten Seite: Jeder Spieler wird mit seiner eigenen ELO gegen den Schnitt des Gegner-Teams gewertet.
+      const opp = mp.team === "A" ? avgB : avgA;
+      const exp = expected(st.elo, opp);
       const actual = winner === null ? 0.5 : winner === mp.team ? 1 : 0;
-
-      const k = st.games < cfg.placementGames ? cfg.placementK : cfg.k;
-      const teamMean = avg(mine.map((p) => p.score ?? 0));
-      const perf = teamMean > 0 ? clamp((mp.score ?? 0) / teamMean - 1, -1, 1) : 0;
-      // Sieg: gute Leistung → mehr Plus. Niederlage: gute Leistung → weniger Minus.
-      const perfMult = actual >= 0.5 ? 1 + cfg.performanceWeight * perf : 1 - cfg.performanceWeight * perf;
-
-      const delta = Math.round(k * (actual - exp) * marginMult * (winner === null ? 1 : perfMult));
+      const delta = Math.round(cfg.k * (actual - exp));
       const before = st.elo;
       st.elo = before + delta;
       deltas[mp.name] = { before, after: st.elo, delta };

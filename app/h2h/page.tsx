@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { EloChart } from "@/components/EloChart";
 import { MatchRow } from "@/components/MatchRow";
-import { DemoBanner, TierBadge } from "@/components/ui";
+import { DemoBanner, RoleBadge } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { expected } from "@/lib/elo";
 import { kd, pct } from "@/lib/format";
@@ -119,13 +119,13 @@ export default async function H2H({ searchParams }: { searchParams: Promise<{ a?
           <tbody>
             <tr>
               <td className="num">
-                <TierBadge elo={A.elo} games={A.games} />
+                <RoleBadge role={ds.roles.get(A.name)?.role} />
               </td>
               <td style={{ textAlign: "center" }} className="muted">
                 Rang
               </td>
               <td>
-                <TierBadge elo={B.elo} games={B.games} />
+                <RoleBadge role={ds.roles.get(B.name)?.role} />
               </td>
             </tr>
             {rows.map(([label, f]) => {

@@ -5,11 +5,11 @@ import { EloChart } from "@/components/EloChart";
 import { Characters } from "@/components/Characters";
 import { MatchGrid } from "@/components/MatchGrid";
 import { SeasonPicker } from "@/components/SeasonPicker";
-import { Avatar, DemoBanner, Form, Stat, Streak, TierBadge, WinBar } from "@/components/ui";
+import { Avatar, DemoBanner, Form, RoleBadge, Stat, Streak, WinBar } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { bestTeammate, favoriteVictim, nemesis } from "@/lib/elo";
 import { kd, nameColor, pct, playerHref, relative, signed } from "@/lib/format";
-import { tierFor, tierProgress, UNRANKED } from "@/lib/tiers";
+import { ROLE_COLOR, ROLE_INFO } from "@/lib/roles";
 import { ELO_CONFIG } from "@/lib/config";
 import type { Relation } from "@/lib/types";
 
@@ -54,9 +54,9 @@ export default async function PlayerPage({
     );
   }
 
-  const tier = tierFor(p.elo, p.games);
-  const prog = tierProgress(p.elo);
-  const ranked = [...ds.players.values()].filter((x) => tierFor(x.elo, x.games) !== UNRANKED).sort((a, b) => b.elo - a.elo);
+  const roleInfo = ds.roles.get(name);
+  const role = roleInfo?.role ?? null;
+  const ranked = [...ds.players.values()].filter((x) => x.games >= ELO_CONFIG.minGamesForTier).sort((a, b) => b.elo - a.elo);
   const rank = ranked.findIndex((x) => x.name === name) + 1;
   const mate = bestTeammate(p);
   const nem = nemesis(p);
@@ -112,7 +112,7 @@ export default async function PlayerPage({
               <p className="kicker">{ds.season ? ds.season.name : "Allzeit"} · Spielerprofil</p>
               <h1>{name}</h1>
               <div className="chips-row">
-                <TierBadge tier={tier} />
+                <RoleBadge role={role} />
                 {rank > 0 && (
                   <span className="chip">
                     #{rank} von {ranked.length}
@@ -124,7 +124,7 @@ export default async function PlayerPage({
           </div>
           <div className="profile-right">
             <div className="profile-elo">
-              <div className="hero-elo" style={{ color: tier.color }}>
+              <div className="hero-elo">
                 {p.elo}
               </div>
               <div className="muted">ELO · Peak {p.peakElo}</div>
@@ -140,23 +140,17 @@ export default async function PlayerPage({
           </div>
         </div>
 
-        {tier === UNRANKED ? (
-          <p className="muted rank-progress">Noch {ELO_CONFIG.minGamesForTier - p.games} Platzierungs-Match(es) bis zum ersten Rang.</p>
-        ) : (
-          prog.next && (
-            <div className="rank-progress">
-              <div className="rank-progress-top">
-                <span>
-                  Nächster Rang: <b style={{ color: prog.next.color }}>{prog.next.name}</b>
-                </span>
-                <span className="muted">noch {prog.missing} ELO</span>
-              </div>
-              <div className="bar">
-                <span style={{ width: `${prog.progress * 100}%`, background: prog.next.color }} />
-              </div>
-            </div>
-          )
-        )}
+        <div className="rank-progress">
+          {role ? (
+            <>
+              <b style={{ color: ROLE_COLOR[role] }}>{role}</b> <span className="muted">– {ROLE_INFO[role]}</span>
+            </>
+          ) : (
+            <span className="muted">
+              Eine Rolle (Spielstil) gibt es ab 5 Matches mit Xero-Details – bisher {roleInfo?.games ?? 0}.
+            </span>
+          )}
+        </div>
       </section>
 
       <div className="grid stats8">

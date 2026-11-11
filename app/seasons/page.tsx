@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { DemoBanner, TierBadge } from "@/components/ui";
+import { DemoBanner, RoleBadge } from "@/components/ui";
 import { getDataset } from "@/lib/data";
 import { pct } from "@/lib/format";
-import { tierFor, UNRANKED } from "@/lib/tiers";
+import { ELO_CONFIG } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Saisons & Hall of Fame" };
@@ -33,7 +33,7 @@ export default async function Seasons() {
       <div className="page-head">
         <div>
           <h1>Saisons & Hall of Fame</h1>
-          <p className="sub">Jede Saison startet für alle bei 1000 ELO. Die Allzeit-Wertung läuft durchgehend weiter.</p>
+          <p className="sub">Die ELO läuft über alle Saisons durch (Start 1500, kein Reset). Eine Saison zeigt, wer in diesem Zeitraum am stärksten war.</p>
         </div>
       </div>
 
@@ -71,7 +71,7 @@ export default async function Seasons() {
       {seasons.map((s, i) => {
         const ds = data[i];
         const top = [...ds.players.values()]
-          .filter((p) => tierFor(p.elo, p.games) !== UNRANKED)
+          .filter((p) => p.games >= ELO_CONFIG.minGamesForTier)
           .sort((a, b) => b.elo - a.elo)
           .slice(0, 3);
         const order = [top[1], top[0], top[2]];
@@ -97,7 +97,7 @@ export default async function Seasons() {
                       <div style={{ fontWeight: 800, fontSize: 18, margin: "4px 0" }}>{p.name}</div>
                       <div className="elo">{p.elo}</div>
                       <div style={{ marginTop: 6 }}>
-                        <TierBadge elo={p.elo} games={p.games} />
+                        <RoleBadge role={ds.roles.get(p.name)?.role} />
                       </div>
                       <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
                         {pct(p.winrate)} · {p.games} Matches

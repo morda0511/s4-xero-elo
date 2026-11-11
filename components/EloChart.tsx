@@ -1,4 +1,3 @@
-import { TIERS } from "@/lib/tiers";
 import type { HistoryPoint } from "@/lib/types";
 
 interface Series {
@@ -9,9 +8,9 @@ interface Series {
 
 /**
  * Server-gerendertes SVG – keine Chart-Library, lädt sofort, funktioniert ohne JS.
- * Zeigt Tier-Grenzen als Hintergrundbänder, Peak-Markierung und Start-Linie.
+ * Zeigt Peak-Markierung und Start-Linie.
  */
-export function EloChart({ series, start = 1000, height = 260 }: { series: Series[]; start?: number; height?: number }) {
+export function EloChart({ series, start = 1500, height = 260 }: { series: Series[]; start?: number; height?: number }) {
   const W = 800;
   const H = height;
   const pad = { l: 46, r: 14, t: 14, b: 28 };
@@ -32,12 +31,6 @@ export function EloChart({ series, start = 1000, height = 260 }: { series: Serie
   const step = hi - lo > 600 ? 200 : hi - lo > 250 ? 100 : 50;
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
 
-  const bands = TIERS.map((t, i) => {
-    const top = i === 0 ? hi : TIERS[i - 1].min;
-    const bottom = Number.isFinite(t.min) ? t.min : lo;
-    return { t, top: Math.min(hi, top), bottom: Math.max(lo, bottom) };
-  }).filter((b) => b.top > b.bottom);
-
   const months: { label: string; x: number }[] = [];
   const d = new Date(t0);
   d.setUTCDate(1);
@@ -49,14 +42,6 @@ export function EloChart({ series, start = 1000, height = 260 }: { series: Serie
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="ELO-Verlauf" style={{ display: "block" }}>
-      {bands.map((b) => (
-        <g key={b.t.id}>
-          <rect x={pad.l} width={W - pad.l - pad.r} y={y(b.top)} height={y(b.bottom) - y(b.top)} fill={b.t.color} opacity={0.05} />
-          <text x={W - pad.r - 4} y={y(b.top) + 12} textAnchor="end" fontSize="10" fill={b.t.color} opacity={0.7}>
-            {b.t.name}
-          </text>
-        </g>
-      ))}
       {ticks.map((v) => (
         <g key={v}>
           <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="#222c45" strokeDasharray={v === start ? "0" : "3 4"} />
