@@ -147,13 +147,13 @@ export default async function Leaderboard({
                 <th className="hide-sm">Rang</th>
                 {sortLink("winrate", "Winrate")}
                 {sortLink("games", "Matches")}
-                <th className="hide-sm">S / N</th>
+                <th className="hide-sm c-sm">S / N</th>
                 {sortLink("kd", "K/D", "num hide-sm")}
-                {sortLink("avgScore", "Ø Punkte", "num hide-sm")}
-                {sortLink("mvps", "MVP", "num hide-sm")}
-                {sortLink("peakElo", "Peak", "num hide-sm hide-lg")}
-                <th className="hide-sm hide-lg">Trend</th>
-                <th className="hide-sm">Form</th>
+                {sortLink("avgScore", "Ø Punkte", "num hide-sm c-md")}
+                {sortLink("mvps", "MVP", "num hide-sm c-lg2")}
+                {sortLink("peakElo", "Peak", "num hide-sm c-xl")}
+                <th className="hide-sm c-xl">Trend</th>
+                <th className="hide-sm c-lg">Form</th>
                 <th>Serie</th>
               </tr>
             </thead>
@@ -178,17 +178,17 @@ export default async function Leaderboard({
                     </td>
                     <td className="num">{pct(p.winrate)}</td>
                     <td className="num">{p.games}</td>
-                    <td className="hide-sm">
+                    <td className="hide-sm c-sm">
                       <span className="pos">{p.wins}</span> / <span className="neg">{p.losses}</span>
                     </td>
                     <td className="num hide-sm">{kd(p.kd)}</td>
-                    <td className="num hide-sm">{p.avgScore.toFixed(0)}</td>
-                    <td className="num hide-sm">{p.mvps}</td>
-                    <td className="num hide-sm hide-lg muted">{p.peakElo}</td>
-                    <td className="hide-sm hide-lg">
+                    <td className="num hide-sm c-md">{p.avgScore.toFixed(0)}</td>
+                    <td className="num hide-sm c-lg2">{p.mvps}</td>
+                    <td className="num hide-sm c-xl muted">{p.peakElo}</td>
+                    <td className="hide-sm c-xl">
                       <Sparkline points={p.history} />
                     </td>
-                    <td className="hide-sm">
+                    <td className="hide-sm c-lg">
                       <Form form={p.form.slice(-5)} />
                     </td>
                     <td>
