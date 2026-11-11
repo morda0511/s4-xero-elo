@@ -35,8 +35,13 @@ const known = new Set(data.matches.flatMap((m) => [m.id, m.legacyId].filter(Bool
 
 // uid -> { match, players: [{ name, won }] }
 const seen = new Map();
+const live = { tdUids: {}, totals: {} }; // pro Spieler: aktuelle TD-Match-IDs + Summen
 for (const name of CREW) {
   const { matches } = await api(`/api/match/player/${encodeURIComponent(name)}?limit=${LIMIT}`);
+  live.tdUids[name] = matches.filter((m) => m.mode?.abbreviation === "TD").map((m) => m.uid);
+  await sleep(2200);
+  const p = (await api(`/api/player/${encodeURIComponent(name)}`)).player;
+  live.totals[name] = p?.stats?.matches?.td ?? null;
   for (const m of matches) {
     if (known.has(m.uid) || m.mode?.abbreviation !== "TD") continue;
     if (!seen.has(m.uid)) seen.set(m.uid, { match: m, players: [] });
@@ -62,8 +67,37 @@ for (const { match: m, players } of seen.values()) {
   });
 }
 
+// --- Zuwachs der Summen (nur Zeiträume ohne Pub-Matches) ---
+const LIVE_FILE = new URL("../data/live-stats.json", import.meta.url);
+let store = { since: new Date().toISOString().slice(0, 10), snapshots: {}, extra: {} };
+let storeBefore = "";
+try { storeBefore = readFileSync(LIVE_FILE, "utf8"); store = JSON.parse(storeBefore); } catch {}
+const addedIds = new Set(added.map((m) => m.id));
+const KEYS = ["wins", "losses", "goals", "goalAssists", "offense", "offenseAssists", "defense", "defenseAssists", "kills", "killAssists", "offenseRebound", "heal"];
+for (const name of CREW) {
+  const now = live.totals[name];
+  if (!now) continue;
+  const prev = store.snapshots[name];
+  if (prev) {
+    const fresh = live.tdUids[name].filter((u) => !prev.uids.includes(u));
+    const diff = Object.fromEntries(KEYS.map((k) => [k, (now[k] ?? 0) - (prev.totals[k] ?? 0)]));
+    const changed = KEYS.some((k) => diff[k] !== 0);
+    if (fresh.length && fresh.every((u) => addedIds.has(u) || known.has(u))) {
+      // nur Crew-Matches in diesem Zeitraum -> Zuwachs zählt
+      const ex = (store.extra[name] ??= Object.fromEntries(KEYS.map((k) => [k, 0])));
+      for (const k of KEYS) ex[k] += diff[k];
+      console.log(`  Zuwachs ${name}: ${fresh.length} Match(es)  +${diff.goals} Tore  +${diff.kills} Kills`);
+    } else if (changed) {
+      console.log(`  ${name}: Zeitraum enthält Pub-/Fremd-Matches (${fresh.length} neu) – Zuwachs verworfen`);
+    }
+  }
+  store.snapshots[name] = { uids: live.tdUids[name], totals: now };
+}
+
 console.log(`Gesehen: ${seen.size} unbekannte TD-Matches, übernommen: ${added.length}`);
 for (const m of added) console.log(`  ${m.id}  ${m.score.join(":")}  ${m.map}  ${m.durationSec}s  ${m.players.map((p) => `${p.name}(${p.team ? "B" : "A"})`).join(" ")}`);
+// nur schreiben, wenn sich etwas geändert hat (sonst gäbe es alle 15 Min. einen Commit)
+if (!DRY && JSON.stringify(store) !== storeBefore) writeFileSync(LIVE_FILE, JSON.stringify(store));
 if (!added.length || DRY) process.exit(0);
 added.reverse(); // Listen sind neueste zuerst
 data.matches.push(...added);

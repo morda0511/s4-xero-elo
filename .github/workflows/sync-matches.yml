@@ -32,8 +32,8 @@ jobs:
         run: |
           git config user.name "match-bot"
           git config user.email "match-bot@users.noreply.github.com"
-          git add data/site-matches.json
-          if git diff --staged --quiet -- data/site-matches.json; then
+          git add data/site-matches.json data/live-stats.json
+          if git diff --staged --quiet -- data/site-matches.json data/live-stats.json; then
             echo "Keine Änderungen."
           else
             git commit -m "Neue Matches"
