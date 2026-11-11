@@ -187,6 +187,7 @@ h2::before { content: "◆ "; color: var(--accent2); }
 .match-list { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 8px; }
 .match-list .match-row { flex: 1; align-content: center; }
 .home-left th, .home-left td { padding-left: 9px; padding-right: 9px; }
+.delta { font-family: var(--font-display); font-weight: 700; font-size: 13px; }
 .home-left td { padding-top: 6px; padding-bottom: 6px; }
 .home-left thead th { padding-top: 12px; padding-bottom: 10px; }
 .home-left .player-cell { font-size: 17px; gap: 8px; }

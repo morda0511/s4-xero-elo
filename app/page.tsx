@@ -5,7 +5,7 @@ import { MatchRow } from "@/components/MatchRow";
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { DemoBanner, FlameIcon, Form, PlayerLink, Streak, TierBadge, TrophyIcon } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
-import { kd, pct, relative, signed } from "@/lib/format";
+import { kd, pct, signed } from "@/lib/format";
 import { UNRANKED, tierFor } from "@/lib/tiers";
 import type { PlayerStats } from "@/lib/types";
 
@@ -75,18 +75,8 @@ export default async function Leaderboard({
           <div>
             <p className="kicker">{ds.season ? `${ds.season.name} · Live` : "Allzeit"}</p>
             <h1>Rangliste</h1>
-            <p className="sub">Fortschritt, Form und Rivalitäten deiner Crew – Match für Match.</p>
           </div>
           <div className="hero-side">
-            <div className="hero-chips">
-              <span className="chip-stat"><b>{ds.matches.length}</b> Matches{recentAll[0] ? <small> · letztes {relative(recentAll[0].playedAt)}</small> : null}</span>
-              <span className="chip-stat"><b>{all.length}</b> Spieler</span>
-              {gains[0] && gains[0].gain > 0 && (
-                <span className="chip-stat">
-                  <b>{gains[0].p.name}</b> <i className="pos">{signed(gains[0].gain)}</i> <small>Aufsteiger (7 Tage)</small>
-                </span>
-              )}
-            </div>
             <Suspense>
               <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
             </Suspense>
@@ -153,6 +143,7 @@ export default async function Leaderboard({
                 <th className="rank">#</th>
                 <th>Spieler</th>
                 {sortLink("elo", "ELO")}
+                <th className="num" title="ELO-Änderung in den letzten 10 Matches">Δ 10</th>
                 <th className="hide-sm">Rang</th>
                 {sortLink("winrate", "Winrate")}
                 {sortLink("games", "Matches")}
@@ -176,6 +167,12 @@ export default async function Leaderboard({
                       <PlayerLink name={p.name} q={q} />
                     </td>
                     <td className="num elo">{p.elo}</td>
+                    <td className="num delta">
+                      {(() => {
+                        const d = p.history.slice(-10).reduce((s, h) => s + h.delta, 0);
+                        return <span className={d > 0 ? "pos" : d < 0 ? "neg" : "muted"}>{d > 0 ? `+${d}` : d}</span>;
+                      })()}
+                    </td>
                     <td className="hide-sm">
                       <TierBadge elo={p.elo} games={p.games} />
                     </td>
