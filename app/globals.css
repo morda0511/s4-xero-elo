@@ -177,9 +177,14 @@ h2::before { content: "◆ "; color: var(--accent2); }
 .chip-stat { padding: 4px 12px; background: oklch(0.14 0.03 270 / 60%); border: 1px solid var(--line); font-size: 15px; color: var(--muted); }
 .chip-stat b { font-family: var(--font-display); color: var(--text); font-size: 14px; }
 .chip-stat small { color: var(--muted); }
-.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 16px; align-items: start; }
-.home-left { min-width: 0; }
-.home-right { display: grid; gap: 16px; min-width: 0; }
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 16px; align-items: stretch; }
+.home-left { min-width: 0; display: flex; flex-direction: column; }
+.home-left > .card { flex: 1; display: flex; flex-direction: column; }
+.home-left > .card > .table-wrap { flex: 1; }
+.home-right { min-width: 0; display: flex; flex-direction: column; }
+.home-right > .card { flex: 1; display: flex; flex-direction: column; }
+.match-list { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 8px; }
+.match-list .match-row { flex: 1; align-content: center; }
 .home-left th, .home-left td { padding-left: 9px; padding-right: 9px; }
 .home-left td { padding-top: 6px; padding-bottom: 6px; }
 .home-left thead th { padding-top: 12px; padding-bottom: 10px; }

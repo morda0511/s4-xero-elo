@@ -46,7 +46,9 @@ export default async function Leaderboard({
       gain: p.history.filter((h) => new Date(h.playedAt).getTime() >= weekAgo).reduce((s, h) => s + h.delta, 0),
     }))
     .sort((a, b) => b.gain - a.gain);
-  const recent = [...ds.matches].reverse().slice(0, 7);
+  const recentAll = [...ds.matches].reverse();
+  // so viele Matches zeigen, dass die rechte Karte etwa so hoch ist wie die Spielerliste
+  const recent = recentAll.slice(0, Math.max(4, Math.round((list.length * 45 + 40) / 86)));
   // Gerade heiß: 3+ Siege in Folge oder mindestens +100 ELO in 7 Tagen
   const gainOf = new Map(gains.map((g) => [g.p.name, g.gain]));
   const hotInfo = (p: PlayerStats): string | null =>
@@ -77,7 +79,7 @@ export default async function Leaderboard({
           </div>
           <div className="hero-side">
             <div className="hero-chips">
-              <span className="chip-stat"><b>{ds.matches.length}</b> Matches{recent[0] ? <small> · letztes {relative(recent[0].playedAt)}</small> : null}</span>
+              <span className="chip-stat"><b>{ds.matches.length}</b> Matches{recentAll[0] ? <small> · letztes {relative(recentAll[0].playedAt)}</small> : null}</span>
               <span className="chip-stat"><b>{all.length}</b> Spieler</span>
               {gains[0] && gains[0].gain > 0 && (
                 <span className="chip-stat">
@@ -201,8 +203,7 @@ export default async function Leaderboard({
             </tbody>
           </table>
         </div>
-      </div>
-      <p className="sub" style={{ fontSize: 13 }}>
+      <p className="sub" style={{ fontSize: 13, padding: "10px 14px 12px", margin: 0 }}>
         {showAll ? (
           <Link className="link" href={`/?${q}&sort=${sort}`}>
             Nur platzierte Spieler zeigen
@@ -216,7 +217,7 @@ export default async function Leaderboard({
           </>
         )}
       </p>
-
+      </div>
         </div>
 
         <aside className="home-right">
@@ -227,9 +228,11 @@ export default async function Leaderboard({
                 Alle →
               </Link>
             </div>
-            {recent.map((m) => (
-              <MatchRow key={m.id} m={m} q={q} />
-            ))}
+            <div className="match-list">
+              {recent.map((m) => (
+                <MatchRow key={m.id} m={m} q={q} />
+              ))}
+            </div>
           </div>
         </aside>
       </div>
