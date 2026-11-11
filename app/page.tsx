@@ -111,7 +111,7 @@ export default async function Leaderboard({
                     </div>
                   )}
                   <div className="pod-name">
-                    <PlayerLink name={p.name} q={q} />
+                    <PlayerLink name={p.name} q={q} loadout={false} />
                   </div>
                   <div className="pod-elo">
                     <TierBadge elo={p.elo} games={p.games} />
