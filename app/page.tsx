@@ -6,7 +6,7 @@ import { SeasonPicker } from "@/components/SeasonPicker";
 import { DemoBanner, FlameIcon, Form, PlayerLink, Streak, TierBadge, TrophyIcon } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { kd, pct, relative, signed } from "@/lib/format";
-import { TIERS, UNRANKED, tierFor } from "@/lib/tiers";
+import { UNRANKED, tierFor } from "@/lib/tiers";
 import type { PlayerStats } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -55,8 +55,6 @@ export default async function Leaderboard({
   // Anordnung: #4 #2 #1 #3 #5 (Platz 1 in der Mitte, etwas höher)
   const podiumOrder = [3, 1, 0, 2, 4].map((i) => podium[i]).filter(Boolean);
   const hotOthers = placed.filter((p) => !podium.includes(p) && hotInfo(p)).sort((a, b) => b.elo - a.elo);
-  const tierCounts = TIERS.map((t) => ({ t, n: placed.filter((p) => tierFor(p.elo, p.games).id === t.id).length }));
-  const maxTier = Math.max(1, ...tierCounts.map((x) => x.n));
 
   const sortLink = (key: SortKey, label: string, cls = "num") => (
     <th className={cls}>
@@ -231,18 +229,6 @@ export default async function Leaderboard({
             </div>
             {recent.map((m) => (
               <MatchRow key={m.id} m={m} q={q} />
-            ))}
-          </div>
-          <div className="card">
-            <h2>Rang-Verteilung</h2>
-            {tierCounts.map(({ t, n }) => (
-              <div key={t.id} style={{ display: "grid", gridTemplateColumns: "80px 1fr 30px", gap: 10, alignItems: "center", margin: "7px 0" }}>
-                <span style={{ color: t.color, fontWeight: 700, fontSize: 13 }}>{t.name}</span>
-                <div className="bar">
-                  <span style={{ width: `${(n / maxTier) * 100}%`, background: t.color }} />
-                </div>
-                <span className="num muted">{n}</span>
-              </div>
             ))}
           </div>
         </aside>
