@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Sparkline } from "@/components/EloChart";
 import { MatchRow } from "@/components/MatchRow";
+import { FireVideo } from "@/components/FireVideo";
 import { SeasonPicker } from "@/components/SeasonPicker";
-import { DemoBanner, FireEffect as Fire, FlameIcon, Form, PlayerLink, Streak, TierBadge, TrophyIcon } from "@/components/ui";
+import { DemoBanner, FlameIcon, Form, PlayerLink, Streak, TierBadge, TrophyIcon } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { kd, pct, signed } from "@/lib/format";
 import { UNRANKED, tierFor } from "@/lib/tiers";
@@ -98,8 +99,9 @@ export default async function Leaderboard({
               const pos = podium.indexOf(p) + 1;
               const hot = hotInfo(p);
               return (
-                <div key={p.name} className={`card ${pos === 1 ? "p1" : ""} ${hot ? "hot" : ""}`} style={{ "--rank": pos } as React.CSSProperties}>
-                  {hot && <Fire />}
+                <div key={p.name} className={`pod-cell ${pos === 1 ? "p1" : ""}`} style={{ "--rank": pos } as React.CSSProperties}>
+                  {hot && <FireVideo />}
+                  <div className={`card ${hot ? "hot" : ""}`}>
                   <div className="pod-top">
                     <span className="pod-rank">#{pos}</span>
                     {pos === 1 ? <TrophyIcon className="streak-hot" /> : null}
@@ -125,6 +127,7 @@ export default async function Leaderboard({
                     <div><b>{p.peakElo}</b><small>Peak</small></div>
                   </div>
                 </div>
+                  </div>
               );
             })}
           </div>
