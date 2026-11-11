@@ -1,0 +1,214 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { EloChart } from "@/components/EloChart";
+import { MatchRow } from "@/components/MatchRow";
+import { SeasonPicker } from "@/components/SeasonPicker";
+import { Avatar, DemoBanner, Form, Stat, Streak, TierBadge, WinBar } from "@/components/ui";
+import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
+import { bestTeammate, favoriteVictim, nemesis } from "@/lib/elo";
+import { kd, nameColor, pct, playerHref, relative, signed } from "@/lib/format";
+import { tierFor, tierProgress, UNRANKED } from "@/lib/tiers";
+import { ELO_CONFIG } from "@/lib/config";
+import type { Relation } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ name: string }> }) {
+  return { title: decodeURIComponent((await params).name) };
+}
+
+export default async function PlayerPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ name: string }>;
+  searchParams: Promise<{ season?: string }>;
+}) {
+  const name = decodeURIComponent((await params).name);
+  const sp = await searchParams;
+  const ds = await getDataset(sp.season);
+  const q = seasonQuery(ds);
+  const p = ds.players.get(name);
+
+  if (!p) {
+    // Spieler existiert evtl. nur in einer anderen Saison
+    const any = await getDataset(ALL_TIME);
+    if (!any.players.has(name)) notFound();
+    return (
+      <>
+        <div className="page-head">
+          <h1>{name}</h1>
+          <Suspense>
+            <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
+          </Suspense>
+        </div>
+        <p className="muted">
+          {name} hat in {ds.season?.name ?? "diesem Zeitraum"} noch nicht gespielt.{" "}
+          <Link className="link" href={playerHref(name, `season=${ALL_TIME}`)}>
+            Allzeit-Statistik ansehen
+          </Link>
+        </p>
+      </>
+    );
+  }
+
+  const tier = tierFor(p.elo, p.games);
+  const prog = tierProgress(p.elo);
+  const ranked = [...ds.players.values()].filter((x) => tierFor(x.elo, x.games) !== UNRANKED).sort((a, b) => b.elo - a.elo);
+  const rank = ranked.findIndex((x) => x.name === name) + 1;
+  const mate = bestTeammate(p);
+  const nem = nemesis(p);
+  const victim = favoriteVictim(p);
+  const myMatches = ds.matches.filter((m) => m.deltas[name]).reverse();
+  const biggestWin = [...p.history].sort((a, b) => b.delta - a.delta)[0];
+  const biggestLoss = [...p.history].sort((a, b) => a.delta - b.delta)[0];
+
+  const relTable = (title: string, rows: Relation[], label: string) => (
+    <div className="card tight">
+      <h2 style={{ padding: "16px 16px 0" }}>{title}</h2>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Spieler</th>
+              <th className="num">Matches</th>
+              <th className="num">{label}</th>
+              <th style={{ width: "35%" }} />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(0, 8).map((r) => (
+              <tr key={r.name}>
+                <td>
+                  <Link href={playerHref(r.name, q)} style={{ fontWeight: 700 }}>
+                    {r.name}
+                  </Link>
+                </td>
+                <td className="num">{r.games}</td>
+                <td className="num">{pct(r.wins / r.games)}</td>
+                <td>
+                  <WinBar value={r.wins / r.games} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
+  const byGames = (o: Record<string, Relation>) => Object.values(o).sort((a, b) => b.games - a.games);
+
+  return (
+    <>
+      <DemoBanner demo={ds.demo} />
+      <div className="page-head">
+        <div className="hero-profile">
+          <Avatar name={name} />
+          <div>
+            <h1>{name}</h1>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6, flexWrap: "wrap" }}>
+              <TierBadge tier={tier} />
+              {rank > 0 && <span className="chip">#{rank} von {ranked.length}</span>}
+              {p.lastPlayed && <span className="chip">zuletzt {relative(p.lastPlayed)}</span>}
+            </div>
+          </div>
+          <div style={{ marginLeft: 8 }}>
+            <div className="hero-elo" style={{ color: tier.color }}>
+              {p.elo}
+            </div>
+            <div className="muted" style={{ fontSize: 13 }}>
+              ELO · Peak {p.peakElo}
+            </div>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <Link href={`/h2h?a=${encodeURIComponent(name)}&${q}`}>
+            <button>Vergleichen</button>
+          </Link>
+          <Suspense>
+            <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
+          </Suspense>
+        </div>
+      </div>
+
+      {tier === UNRANKED ? (
+        <div className="card" style={{ marginBottom: 16 }}>
+          Noch {ELO_CONFIG.minGamesForTier - p.games} Platzierungs-Match(es) bis zum ersten Rang.
+        </div>
+      ) : (
+        prog.next && (
+          <div className="card" style={{ marginBottom: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 8 }}>
+              <span>
+                Nächster Rang: <b style={{ color: prog.next.color }}>{prog.next.name}</b>
+              </span>
+              <span className="muted">noch {prog.missing} ELO</span>
+            </div>
+            <div className="bar">
+              <span style={{ width: `${prog.progress * 100}%`, background: prog.next.color }} />
+            </div>
+          </div>
+        )
+      )}
+
+      <div className="grid g4">
+        <Stat label="Winrate" value={pct(p.winrate)} hint={`${p.wins} S · ${p.losses} N${p.draws ? ` · ${p.draws} U` : ""}`} />
+        <Stat label="Matches" value={p.games} hint={<Form form={p.form} />} />
+        <Stat label="K/D" value={kd(p.kd)} hint={`${p.kills} Kills · ${p.deaths} Tode`} />
+        <Stat label="Ø Punkte" value={p.avgScore.toFixed(0)} hint={`${p.touchdowns} Touchdowns · ${p.mvps}× MVP`} />
+        <Stat label="Aktuelle Serie" value={<Streak streak={p.streak} />} hint={`Beste: ${p.bestWinStreak} Siege`} />
+        <Stat label="ELO-Spanne" value={`${p.lowestElo}–${p.peakElo}`} hint="Tiefst- und Höchstwert" />
+        <Stat
+          label="Größter Sprung"
+          value={biggestWin ? <span className="pos">{signed(biggestWin.delta)}</span> : "–"}
+          hint={biggestLoss ? <>schlimmster: <span className="neg">{signed(biggestLoss.delta)}</span></> : undefined}
+        />
+        <Stat label="MVP-Quote" value={pct(p.games ? p.mvps / p.games : 0)} hint="höchster Score im Match" />
+      </div>
+
+      <div className="section card">
+        <h2>ELO-Verlauf</h2>
+        <EloChart series={[{ name, color: nameColor(name), points: p.history }]} start={ELO_CONFIG.startElo} />
+      </div>
+
+      <div className="section grid g4">
+        <Stat
+          label="Bester Mitspieler"
+          value={mate ? <Link href={playerHref(mate.name, q)}>{mate.name}</Link> : "–"}
+          hint={mate ? `${pct(mate.wins / mate.games)} Winrate in ${mate.games} Matches` : "min. 3 gemeinsame Matches"}
+        />
+        <Stat
+          label="Angstgegner"
+          value={nem ? <Link href={playerHref(nem.name, q)}>{nem.name}</Link> : "–"}
+          hint={nem ? `nur ${pct(nem.wins / nem.games)} Siege in ${nem.games} Duellen` : "min. 3 Duelle"}
+        />
+        <Stat
+          label="Lieblingsgegner"
+          value={victim ? <Link href={playerHref(victim.name, q)}>{victim.name}</Link> : "–"}
+          hint={victim ? `${pct(victim.wins / victim.games)} Siege in ${victim.games} Duellen` : "min. 3 Duelle"}
+        />
+      </div>
+
+      <div className="section grid g2">
+        {relTable("Mitspieler", byGames(p.teammates), "Winrate zusammen")}
+        {relTable("Gegner", byGames(p.opponents), "Winrate gegen")}
+      </div>
+
+      <div className="section card tight">
+        <h2 style={{ padding: "16px 16px 4px" }}>Match-Historie</h2>
+        {myMatches.slice(0, 30).map((m) => (
+          <MatchRow key={m.id} m={m} focus={name} q={q} />
+        ))}
+        {myMatches.length > 30 && (
+          <p style={{ padding: 16, margin: 0 }}>
+            <Link className="link" href={`/matches?player=${encodeURIComponent(name)}&${q}`}>
+              Alle {myMatches.length} Matches ansehen →
+            </Link>
+          </p>
+        )}
+      </div>
+    </>
+  );
+}

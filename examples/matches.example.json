@@ -1,0 +1,21 @@
+{
+  "source": "manual",
+  "matches": [
+    {
+      "id": "2026-11-10-1",
+      "playedAt": "2026-11-10T19:30:00+01:00",
+      "map": "Station-2",
+      "mode": "TD",
+      "scoreA": 10,
+      "scoreB": 7,
+      "players": [
+        { "name": "Kaito", "team": "A", "score": 142, "kills": 18, "deaths": 9, "touchdowns": 4 },
+        { "name": "Mira", "team": "A", "score": 120, "kills": 15, "deaths": 11, "touchdowns": 3 },
+        { "name": "Zed", "team": "A", "score": 88, "kills": 10, "deaths": 12, "touchdowns": 2 },
+        { "name": "Vex", "team": "B", "score": 131, "kills": 17, "deaths": 13, "touchdowns": 3 },
+        { "name": "Nyx", "team": "B", "score": 95, "kills": 11, "deaths": 14, "touchdowns": 2 },
+        { "name": "Raze", "team": "B", "score": 70, "kills": 8, "deaths": 15, "touchdowns": 2 }
+      ]
+    }
+  ]
+}

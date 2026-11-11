@@ -1,0 +1,111 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { MatchRow } from "@/components/MatchRow";
+import { SeasonPicker } from "@/components/SeasonPicker";
+import { DemoBanner } from "@/components/ui";
+import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Matches" };
+
+const PER_PAGE = 40;
+
+export default async function Matches({
+  searchParams,
+}: {
+  searchParams: Promise<{ season?: string; player?: string; map?: string; page?: string }>;
+}) {
+  const sp = await searchParams;
+  const ds = await getDataset(sp.season);
+  const q = seasonQuery(ds);
+  const maps = [...new Set(ds.matches.map((m) => m.map).filter(Boolean) as string[])].sort();
+  const players = [...ds.players.keys()].sort((a, b) => a.localeCompare(b));
+
+  let list = [...ds.matches].reverse();
+  if (sp.player) list = list.filter((m) => m.deltas[sp.player!]);
+  if (sp.map) list = list.filter((m) => m.map === sp.map);
+  const page = Math.max(1, Number(sp.page) || 1);
+  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+
+  const upsets = ds.matches.filter(
+    (m) => m.winner && (m.winner === "A" ? m.winProbA : 1 - m.winProbA) < 0.3,
+  ).length;
+
+  const href = (p: number) => {
+    const u = new URLSearchParams({ season: ds.season?.id ?? ALL_TIME });
+    if (sp.player) u.set("player", sp.player);
+    if (sp.map) u.set("map", sp.map);
+    u.set("page", String(p));
+    return `/matches?${u}`;
+  };
+
+  return (
+    <>
+      <DemoBanner demo={ds.demo} />
+      <div className="page-head">
+        <div>
+          <h1>Matches</h1>
+          <p className="sub">
+            {list.length} Matches · {upsets} Überraschungssiege (Außenseiter mit unter 30 % Siegchance)
+          </p>
+        </div>
+        <Suspense>
+          <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
+        </Suspense>
+      </div>
+
+      <form className="card" style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
+        <input type="hidden" name="season" value={ds.season?.id ?? ALL_TIME} />
+        <select name="player" defaultValue={sp.player ?? ""}>
+          <option value="">Alle Spieler</option>
+          {players.map((p) => (
+            <option key={p}>{p}</option>
+          ))}
+        </select>
+        <select name="map" defaultValue={sp.map ?? ""}>
+          <option value="">Alle Maps</option>
+          {maps.map((m) => (
+            <option key={m}>{m}</option>
+          ))}
+        </select>
+        <button className="primary" type="submit">
+          Filtern
+        </button>
+        {(sp.player || sp.map) && (
+          <Link className="link" href={`/matches?${q}`} style={{ alignSelf: "center" }}>
+            Zurücksetzen
+          </Link>
+        )}
+      </form>
+
+      <div className="card tight">
+        {shown.length ? (
+          shown.map((m) => <MatchRow key={m.id} m={m} focus={sp.player} q={q} />)
+        ) : (
+          <p className="muted" style={{ padding: 16 }}>
+            Keine Matches gefunden.
+          </p>
+        )}
+      </div>
+
+      {pages > 1 && (
+        <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 16, alignItems: "center" }}>
+          {page > 1 && (
+            <Link href={href(page - 1)}>
+              <button>← Neuer</button>
+            </Link>
+          )}
+          <span className="muted">
+            Seite {page} / {pages}
+          </span>
+          {page < pages && (
+            <Link href={href(page + 1)}>
+              <button>Älter →</button>
+            </Link>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
