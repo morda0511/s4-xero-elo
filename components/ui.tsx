@@ -120,6 +120,20 @@ export function TrophyIcon({ size = 28, className }: { size?: number; className?
   );
 }
 
+/** Flammen-Animation am oberen Rand einer Karte (nur CSS, siehe .fire in globals.css). */
+const FLAMES = [
+  [4, 30, 0], [13, 44, 1], [22, 34, 2], [31, 52, 3], [40, 38, 4], [49, 56, 5], [58, 40, 6], [67, 50, 7], [76, 34, 8], [85, 46, 9], [94, 30, 10],
+] as const;
+export function FireEffect() {
+  return (
+    <div className="fire" aria-hidden="true">
+      {FLAMES.map(([x, h, i]) => (
+        <i key={i} style={{ left: `${x}%`, height: h, ["--d" as string]: i } as React.CSSProperties} />
+      ))}
+    </div>
+  );
+}
+
 export function Streak({ streak }: { streak: number }) {
   if (streak >= 5)
     return (
