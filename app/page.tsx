@@ -8,7 +8,9 @@ import { SeasonPicker } from "@/components/SeasonPicker";
 import { DemoBanner, FlameIcon, Form, PlayerLink, RoleBadge, Streak, TrophyIcon } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { kd, pct, signed } from "@/lib/format";
+import { TIER_COLOR, TIER_NAME } from "@/lib/achievements";
 import { ELO_CONFIG } from "@/lib/config";
+import { getRecentUnlocks } from "@/lib/unlocks";
 import { styleStats, type StyleStats } from "@/lib/style";
 import type { PlayerStats } from "@/lib/types";
 
@@ -35,6 +37,8 @@ export default async function Leaderboard({
   const q = seasonQuery(ds);
   const sort: SortKey = sp.sort && sp.sort in SORTS ? (sp.sort as SortKey) : "elo";
   const showAll = sp.all === "1";
+  // Neu freigeschaltete Auszeichnungen der letzten Spielabende (nur Silber und Gold, damit es nicht überquillt)
+  const unlocks = (await getRecentUnlocks()).filter((u) => u.tier >= 2).slice(0, 6);
   const view: "table" | "style" = sp.view === "style" ? "style" : "table";
   const styleMap = styleStats(ds.matches);
   type StyleKey = "tdShare" | "dmgShare" | "dmgPerMin" | "ptsPerMin" | "kd";
@@ -165,6 +169,21 @@ export default async function Leaderboard({
           </div>
         ))}
       </section>
+
+      {unlocks.length > 0 && (
+        <div className="unlock-strip">
+          <span className="unlock-label">Neu freigeschaltet</span>
+          {unlocks.map((u) => (
+            <Link key={u.name + u.id} href={`/player/${encodeURIComponent(u.name)}?${q}`} className="unlock-chip">
+              <span className="medal" style={{ background: TIER_COLOR[u.tier] }} />
+              <b>{u.name}</b> {u.icon} {u.achName} <span style={{ color: TIER_COLOR[u.tier] }}>{TIER_NAME[u.tier]}</span>
+            </Link>
+          ))}
+          <Link className="link unlock-all" href="/trophies" style={{ flex: "none" }}>
+            Trophäen →
+          </Link>
+        </div>
+      )}
 
       <div className="home-grid section">
         <div className="home-left">

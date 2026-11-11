@@ -8,6 +8,7 @@ const LINKS = [
   ["/matches", "Matches"],
   ["/evenings", "Spielabende"],
   ["/duos", "Duos & Teams"],
+  ["/trophies", "Trophäen"],
   ["/h2h", "Head-to-Head"],
   ["/balancer", "Team-Balancer"],
   ["/seasons", "Saisons"],
