@@ -45,12 +45,11 @@ export default async function H2H({ searchParams }: { searchParams: Promise<{ a?
     return (
       <>
         <DemoBanner demo={ds.demo} />
-        <div className="page-head">
-          <div>
-            <h1>Head-to-Head</h1>
-            <p className="sub">Zwei Spieler direkt vergleichen: Duelle gegeneinander, Bilanz als Team und ELO-Verlauf.</p>
-          </div>
-        </div>
+        <section className="page-hero">
+          <p className="kicker">Vergleich</p>
+          <h1>Head-to-Head</h1>
+          <p className="sub">Zwei Spieler direkt vergleichen: Duelle gegeneinander, Bilanz als Team und ELO-Verlauf.</p>
+        </section>
         {picker}
       </>
     );
@@ -78,11 +77,12 @@ export default async function H2H({ searchParams }: { searchParams: Promise<{ a?
   return (
     <>
       <DemoBanner demo={ds.demo} />
-      <div className="page-head">
+      <section className="page-hero">
+        <p className="kicker">Head-to-Head</p>
         <h1>
           <span className="team-a">{A.name}</span> <span className="muted">vs</span> <span className="team-b">{B.name}</span>
         </h1>
-      </div>
+      </section>
       {picker}
 
       <div className="section grid g4">

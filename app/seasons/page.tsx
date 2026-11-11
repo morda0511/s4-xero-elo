@@ -30,12 +30,11 @@ export default async function Seasons() {
   return (
     <>
       <DemoBanner demo={base.demo} />
-      <div className="page-head">
-        <div>
-          <h1>Saisons & Hall of Fame</h1>
-          <p className="sub">Die ELO läuft über alle Saisons durch (Start 1500, kein Reset). Eine Saison zeigt, wer in diesem Zeitraum am stärksten war.</p>
-        </div>
-      </div>
+      <section className="page-hero">
+        <p className="kicker">Hall of Fame</p>
+        <h1>Saisons &amp; Rekorde</h1>
+        <p className="sub">Die ELO läuft über alle Saisons durch (Start 1500, kein Reset). Eine Saison zeigt, wer in diesem Zeitraum am stärksten war.</p>
+      </section>
 
       <div className="card tight">
         <h2 style={{ padding: "16px 16px 0" }}>Allzeit-Rekorde</h2>
@@ -89,7 +88,7 @@ export default async function Seasons() {
               </span>
             </div>
             {top.length ? (
-              <div className="podium">
+              <div className="season-podium">
                 {order.map((p, j) =>
                   p ? (
                     <Link key={p.name} href={`/player/${encodeURIComponent(p.name)}?season=${s.id}`} className={`card ${j === 1 ? "p1" : ""}`}>

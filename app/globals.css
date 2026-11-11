@@ -304,6 +304,12 @@ tr.best-row td { background: oklch(0.85 0.16 85 / 6%); }
 .ach-value { font-family: var(--font-display); font-size: 22px; font-weight: 900; margin: 6px 0 8px; }
 .ach-next { font-size: 12px; margin-top: 6px; }
 
+/* Saison-Podest (Saisons-Seite) */
+.season-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; margin-top: 8px; }
+.season-podium .card { text-align: center; display: block; padding: 16px; }
+.season-podium .card.p1 { padding-top: 26px; }
+@media (max-width: 640px) { .season-podium { grid-template-columns: 1fr; } }
+
 /* ---------- Tabellen ---------- */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
