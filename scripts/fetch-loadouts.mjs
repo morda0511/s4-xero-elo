@@ -2,7 +2,7 @@
 // Aufruf: node --env-file=.env.local scripts/fetch-loadouts.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 
-const CREW = ["Malena", "Nebus.", "Morda", "ZeroO", "-Darkstar", "BickD4ckEnergy", "Kesny", "Aferdita", "Troniix"];
+const CREW = ["Malena", "Nebus.", "Morda", "ZeroO", "-Darkstar", "BickD4ckEnergy", "Kesny", "Aferdita", "Troniix", "Tess1509", "Anbuu"];
 const { XERO_API_KEY, XERO_API_SECRET } = process.env;
 if (!XERO_API_KEY || !XERO_API_SECRET) throw new Error("XERO_API_KEY / XERO_API_SECRET fehlen in .env.local");
 

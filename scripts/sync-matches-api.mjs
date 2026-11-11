@@ -8,7 +8,7 @@
 // Die API liefert kein Datum: neue Matches bekommen den heutigen Tag (der Sync läuft alle 15 Minuten).
 import { readFileSync, writeFileSync } from "node:fs";
 
-const CREW = (process.env.CREW ?? "Malena,Nebus.,Morda,ZeroO,-Darkstar,BickD4ckEnergy,Kesny,Aferdita,Troniix")
+const CREW = (process.env.CREW ?? "Malena,Nebus.,Morda,ZeroO,-Darkstar,BickD4ckEnergy,Kesny,Aferdita,Troniix,Tess1509,Anbuu")
   .split(",").map((s) => s.trim()).filter(Boolean);
 const ALIASES = { Nebus: "Nebus.", Darkstar: "-Darkstar", BicKD4ckEnergy: "BickD4ckEnergy" };
 const canon = (n) => ALIASES[n] ?? n;

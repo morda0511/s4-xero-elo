@@ -59,5 +59,5 @@ export function staticSeasons(): Season[] {
   ];
 }
 
-/** Die Stamm-Crew (wie in der alten Seite: 9 Spieler). */
-export const STATIC_CREW = ["Malena", "Nebus.", "Morda", "ZeroO", "-Darkstar", "BickD4ckEnergy", "Kesny", "Aferdita", "Troniix"];
+/** Die Stamm-Crew (wie beim Kollegen: 11 Spieler, 9 davon mit genug Matches für die Rangliste). */
+export const STATIC_CREW = ["Malena", "Nebus.", "Morda", "ZeroO", "-Darkstar", "BickD4ckEnergy", "Kesny", "Aferdita", "Troniix", "Tess1509", "Anbuu"];
