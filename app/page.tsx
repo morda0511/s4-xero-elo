@@ -37,8 +37,8 @@ export default async function Leaderboard({
   const q = seasonQuery(ds);
   const sort: SortKey = sp.sort && sp.sort in SORTS ? (sp.sort as SortKey) : "elo";
   const showAll = sp.all === "1";
-  // Neu freigeschaltete Auszeichnungen der letzten Spielabende (nur Silber und Gold, damit es nicht überquillt)
-  const unlocks = (await getRecentUnlocks()).filter((u) => u.tier >= 2).slice(0, 6);
+  // Neu freigeschaltete Auszeichnungen der letzten Spielabende (nur Silber und Gold, läuft als Band durch)
+  const unlocks = (await getRecentUnlocks()).filter((u) => u.tier >= 2).slice(0, 14);
   const view: "table" | "style" = sp.view === "style" ? "style" : "table";
   const styleMap = styleStats(ds.matches);
   type StyleKey = "tdShare" | "dmgShare" | "dmgPerMin" | "ptsPerMin" | "kd";
@@ -173,13 +173,21 @@ export default async function Leaderboard({
       {unlocks.length > 0 && (
         <div className="unlock-strip">
           <span className="unlock-label">Neu freigeschaltet</span>
-          {unlocks.map((u) => (
-            <Link key={u.name + u.id} href={`/player/${encodeURIComponent(u.name)}?${q}`} className="unlock-chip">
-              <span className="medal" style={{ background: TIER_COLOR[u.tier] }} />
-              <b>{u.name}</b> {u.icon} {u.achName} <span style={{ color: TIER_COLOR[u.tier] }}>{TIER_NAME[u.tier]}</span>
-            </Link>
-          ))}
-          <Link className="link unlock-all" href="/trophies" style={{ flex: "none" }}>
+          <div className="unlock-ticker">
+            <div className="unlock-track" style={{ ["--dur" as string]: `${Math.max(24, unlocks.length * 6)}s` } as React.CSSProperties}>
+              {[0, 1].map((copy) => (
+                <div key={copy} className="unlock-set" aria-hidden={copy === 1 ? true : undefined}>
+                  {unlocks.map((u) => (
+                    <Link key={u.name + u.id} href={`/player/${encodeURIComponent(u.name)}?${q}`} className="unlock-chip" tabIndex={copy === 1 ? -1 : undefined}>
+                      <span className="medal" style={{ background: TIER_COLOR[u.tier] }} />
+                      <b>{u.name}</b> {u.icon} {u.achName} <span style={{ color: TIER_COLOR[u.tier] }}>{TIER_NAME[u.tier]}</span>
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <Link className="link unlock-all" href="/trophies">
             Trophäen →
           </Link>
         </div>
