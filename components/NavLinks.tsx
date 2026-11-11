@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   ["/", "Rangliste"],
   ["/matches", "Matches"],
+  ["/evenings", "Spielabende"],
+  ["/duos", "Duos & Teams"],
   ["/h2h", "Head-to-Head"],
   ["/balancer", "Team-Balancer"],
   ["/seasons", "Saisons"],

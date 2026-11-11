@@ -259,6 +259,32 @@ h2::before { content: "◆ "; color: var(--accent2); }
 .slot.big img { width: 52px; height: 52px; }
 @media (max-width: 480px) { .char-grid { grid-template-columns: 1fr; } .eq { width: 84px; } .char-fig { font-size: 56px; } }
 
+/* ---------- Spielabende, Duos & Teams ---------- */
+.split-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.split-side { position: sticky; top: 76px; }
+.split-side th, .split-side td { padding-left: 6px; padding-right: 6px; }
+.split-side .player-cell { font-size: 16px; gap: 8px; }
+.split-side .level-logo, .split-side .avatar { width: 28px; height: 28px; }
+.evening-list { display: grid; gap: 16px; min-width: 0; }
+.evening { padding: 16px 0 6px; }
+.evening-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 18px 10px; flex-wrap: wrap; }
+.evening-head h2 { margin: 0; }
+.evening-best { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: 0 18px 10px; padding: 10px 14px; background: oklch(0.85 0.16 85 / 8%); border-left: 2px solid var(--gold); }
+.evening-best .tag { font-family: var(--font-display); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); }
+.evening-best b { font-size: 19px; }
+.evening-best .pos, .evening-best .neg { font-family: var(--font-display); font-weight: 900; }
+tr.best-row td { background: oklch(0.85 0.16 85 / 6%); }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); }
+.seg a { padding: 7px 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 14px; color: var(--muted); }
+.seg a.on { background: oklch(0.82 0.15 200 / 16%); color: var(--accent); }
+.seg a:hover { color: var(--text); }
+.combo-names { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.combo-names > span { display: inline-flex; align-items: center; gap: 8px; }
+.combo-plus { font-weight: 700; }
+.combo-value { font-size: 17px !important; line-height: 1.35; }
+.combo-value .player-cell { font-size: 17px; }
+@media (max-width: 1100px) { .split-grid { grid-template-columns: 1fr; } .split-side { position: static; } }
+
 /* ---------- Tabellen ---------- */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
