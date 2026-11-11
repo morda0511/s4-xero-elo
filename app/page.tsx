@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Sparkline } from "@/components/EloChart";
 import { MatchRow } from "@/components/MatchRow";
 import { SeasonPicker } from "@/components/SeasonPicker";
-import { DemoBanner, Form, PlayerLink, Stat, Streak, TierBadge } from "@/components/ui";
+import { DemoBanner, FlameIcon, Form, PlayerLink, Stat, Streak, TierBadge, TrophyIcon } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { kd, pct, relative, signed } from "@/lib/format";
 import { TIERS, UNRANKED, tierFor } from "@/lib/tiers";
@@ -46,9 +46,15 @@ export default async function Leaderboard({
       gain: p.history.filter((h) => new Date(h.playedAt).getTime() >= weekAgo).reduce((s, h) => s + h.delta, 0),
     }))
     .sort((a, b) => b.gain - a.gain);
-  const hottest = [...all].sort((a, b) => b.streak - a.streak)[0];
   const top = [...placed].sort((a, b) => b.elo - a.elo)[0];
   const recent = [...ds.matches].reverse().slice(0, 6);
+  // Gerade heiß: 3+ Siege in Folge oder mindestens +100 ELO in 7 Tagen
+  const gainOf = new Map(gains.map((g) => [g.p.name, g.gain]));
+  const hotInfo = (p: PlayerStats): string | null =>
+    p.streak >= 3 ? `${p.streak} Siege in Folge` : (gainOf.get(p.name) ?? 0) >= 100 ? `${signed(gainOf.get(p.name) ?? 0)} diese Woche` : null;
+  const podium = [...placed].sort((a, b) => b.elo - a.elo).slice(0, 3);
+  const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
+  const hotOthers = placed.filter((p) => !podium.includes(p) && hotInfo(p)).sort((a, b) => b.elo - a.elo);
   const tierCounts = TIERS.map((t) => ({ t, n: placed.filter((p) => tierFor(p.elo, p.games).id === t.id).length }));
   const maxTier = Math.max(1, ...tierCounts.map((x) => x.n));
 
@@ -64,17 +70,69 @@ export default async function Leaderboard({
   return (
     <>
       <DemoBanner demo={ds.demo} />
-      <div className="page-head">
-        <div>
-          <h1>Rangliste {ds.season ? `· ${ds.season.name}` : "· Allzeit"}</h1>
-          <p className="sub">S4 League Touchdown auf Xero: ELO, Winrates und Form aller Spieler.</p>
+      <section className="hero">
+        <div className="hero-top">
+          <div>
+            <p className="kicker">{ds.season ? `${ds.season.name} · Live` : "Allzeit"}</p>
+            <h1>Rangliste</h1>
+            <p className="sub">Fortschritt, Form und Rivalitäten deiner Crew – Match für Match.</p>
+          </div>
+          <Suspense>
+            <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
+          </Suspense>
         </div>
-        <Suspense>
-          <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
-        </Suspense>
-      </div>
 
-      <div className="grid g4">
+        {podiumOrder.length > 0 && (
+          <div className="podium">
+            {podiumOrder.map((p) => {
+              const pos = podium.indexOf(p) + 1;
+              const hot = hotInfo(p);
+              return (
+                <div key={p.name} className={`card ${pos === 1 ? "p1" : ""}`}>
+                  <div className="pod-top">
+                    <span className="pod-rank">#{pos}</span>
+                    {pos === 1 ? <TrophyIcon className="streak-hot" /> : null}
+                  </div>
+                  {hot && (
+                    <div className="pod-hot">
+                      <b>
+                        <FlameIcon size={14} /> Gerade heiß
+                      </b>
+                      <span>{hot}</span>
+                    </div>
+                  )}
+                  <div className="pod-name">
+                    <PlayerLink name={p.name} q={q} />
+                  </div>
+                  <div className="pod-elo">
+                    <TierBadge elo={p.elo} games={p.games} />
+                    <span className="elo">{p.elo}</span>
+                  </div>
+                  <div className="pod-stats">
+                    <div><b>{pct(p.winrate)}</b><small>Winrate</small></div>
+                    <div><b>{p.mvps}</b><small>MVP</small></div>
+                    <div><b>{p.peakElo}</b><small>Peak</small></div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {hotOthers.map((p) => (
+          <div key={p.name} className="hot-band">
+            <span className="tag">
+              <FlameIcon size={16} /> Gerade heiß
+            </span>
+            <b>
+              <Link href={`/player/${encodeURIComponent(p.name)}?${q}`}>{p.name}</Link>
+            </b>
+            <span className="gain">{hotInfo(p)}</span>
+          </div>
+        ))}
+      </section>
+
+      <div className="grid g4 section">
         <Stat label="Matches" value={ds.matches.length} hint={recent[0] ? `letztes ${relative(recent[0].playedAt)}` : "–"} />
         <Stat label="Aktive Spieler" value={all.length} hint={`${placed.length} platziert`} />
         <Stat
@@ -187,33 +245,6 @@ export default async function Leaderboard({
                 <span className="num muted">{n}</span>
               </div>
             ))}
-          </div>
-          <div className="card">
-            <h2>Gerade heiß</h2>
-            {hottest && hottest.streak >= 2 ? (
-              <p style={{ margin: 0 }}>
-                <Link className="link" href={`/player/${encodeURIComponent(hottest.name)}?${q}`}>
-                  {hottest.name}
-                </Link>{" "}
-                hat <b className="streak-hot">{hottest.streak} Siege in Folge</b>.
-              </p>
-            ) : (
-              <p className="muted" style={{ margin: 0 }}>
-                Gerade hat niemand eine Siegesserie.
-              </p>
-            )}
-            {gains.filter((g) => g.gain !== 0).slice(0, 3).length > 0 && (
-              <ul style={{ margin: "10px 0 0", paddingLeft: 18 }}>
-                {gains
-                  .filter((g) => g.gain > 0)
-                  .slice(0, 3)
-                  .map((g) => (
-                    <li key={g.p.name}>
-                      {g.p.name} <span className="pos">{signed(g.gain)}</span> <span className="muted">diese Woche</span>
-                    </li>
-                  ))}
-              </ul>
-            )}
           </div>
         </div>
       </div>

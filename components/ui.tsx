@@ -83,7 +83,7 @@ export function PlayerLink({ name, q, avatar = true }: { name: string; q?: strin
 export function TierBadge({ tier, elo, games }: { tier?: Tier; elo?: number; games?: number }) {
   const t = tier ?? tierFor(elo ?? 0, games ?? 0);
   return (
-    <span className="tier" style={{ color: t.color, borderColor: `${t.color}55`, background: `${t.color}14` }}>
+    <span className="tier" style={{ color: t.color, borderColor: t.color, background: "oklch(0.14 0.03 270 / 60%)" }}>
       <i style={{ background: t.color }} />
       {t.name}
     </span>
@@ -103,8 +103,31 @@ export function Form({ form }: { form: ("W" | "L" | "D")[] }) {
   );
 }
 
+export function FlameIcon({ size = 16, className }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12 2c.6 3.2-1.2 4.6-2.7 6.3C7.8 10 6.5 11.7 6.5 14.3a5.5 5.5 0 0 0 11 0c0-1.9-.8-3.3-1.7-4.4-.3 1.2-.9 2-1.8 2.4.5-3.6-.3-7.2-2-10.3Z" />
+    </svg>
+  );
+}
+
+export function TrophyIcon({ size = 28, className }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+      <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
+    </svg>
+  );
+}
+
 export function Streak({ streak }: { streak: number }) {
-  if (streak >= 3) return <span className="streak-hot">🔥 {streak}S</span>;
+  if (streak >= 5)
+    return (
+      <span className="streak-hot" style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+        <FlameIcon className="flicker" /> {streak}S
+      </span>
+    );
+  if (streak >= 3) return <span className="streak-hot">{streak}S</span>;
   if (streak > 0) return <span className="pos">{streak}S</span>;
   if (streak < 0) return <span className="neg">{-streak}N</span>;
   return <span className="muted">–</span>;
