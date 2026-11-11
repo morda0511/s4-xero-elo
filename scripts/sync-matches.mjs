@@ -20,7 +20,9 @@ async function getJson(path, tries = 4) {
     const type = res.headers.get("content-type") ?? "";
     if (res.ok && type.includes("json")) return res.json();
     if (res.status === 429 || res.status >= 500) { await sleep(1500 * (i + 1)); continue; }
-    const hint = res.status === 400 || res.status === 401 || res.status === 403 || !type.includes("json") ? " – XERO_COOKIE ungültig oder abgelaufen?" : "";
+    const body = (await res.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+    console.error(`Antwort: ${res.status} ${type} server=${res.headers.get("server") ?? "?"} cf-mitigated=${res.headers.get("cf-mitigated") ?? "-"} body="${body}"`);
+    const hint =res.status === 400 || res.status === 401 || res.status === 403 || !type.includes("json") ? " – XERO_COOKIE ungültig oder abgelaufen?" : "";
     throw new Error(`HTTP ${res.status} bei ${path}${hint}`);
   }
   throw new Error(`Zu viele Versuche: ${path}`);
