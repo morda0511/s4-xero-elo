@@ -1,18 +1,21 @@
-// Holt neue Crew-Matches über die offizielle Xero-API (/api/match/player/<Name>) – ohne Login-Cookie.
+// Holt neue Crew-Matches über die offizielle Xero-API und hängt sie an data/site-matches.json an.
 // Aufruf lokal:  node --env-file=.env.local scripts/sync-matches-api.mjs          (speichert)
 //                DRY=1 node --env-file=.env.local scripts/sync-matches-api.mjs     (nur anzeigen)
 //
-// Die API liefert pro Match: Endstand, Karte, Spielzeit und ob der abgefragte Spieler gewonnen hat.
-// Daraus ergibt sich, in welchem Team jeder Crew-Spieler war. Nicht enthalten: Kills, Score, Schaden
-// und der Zeitpunkt. Solche "lite"-Matches zählen fürs ELO (Sieg/Niederlage + Team-Schnitt).
+// /api/match/player/<Name>?players=1 liefert die letzten 25 Matches eines Spielers inkl. aller Mitspieler
+// mit Kills, Toden, Schaden, Score, Spielzeit usw. (so macht es auch das Dashboard des Kollegen).
+// Es zählen nur Touchdown-Matches, in denen AUSSCHLIESSLICH Crew-Mitglieder spielen.
+// Die API liefert kein Datum: neue Matches bekommen den heutigen Tag (der Sync läuft alle 15 Minuten).
 import { readFileSync, writeFileSync } from "node:fs";
 
 const CREW = (process.env.CREW ?? "Malena,Nebus.,Morda,ZeroO,-Darkstar,BickD4ckEnergy,Kesny,Aferdita,Troniix")
   .split(",").map((s) => s.trim()).filter(Boolean);
+const ALIASES = { Nebus: "Nebus.", Darkstar: "-Darkstar", BicKD4ckEnergy: "BickD4ckEnergy" };
+const canon = (n) => ALIASES[n] ?? n;
+const crewSet = new Set(CREW.map((c) => c.toLowerCase()));
 const { XERO_API_KEY, XERO_API_SECRET } = process.env;
 if (!XERO_API_KEY || !XERO_API_SECRET) { console.error("XERO_API_KEY / XERO_API_SECRET fehlen."); process.exit(1); }
 const DRY = process.env.DRY === "1";
-const LIMIT = 25; // mehr gibt die API nicht zurück
 const FILE = new URL("../data/site-matches.json", import.meta.url);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -22,84 +25,81 @@ async function api(path) {
     const text = await res.text();
     let json = null;
     try { json = JSON.parse(text); } catch {}
-    if (res.ok && json) return json;
-    if (/try again/i.test(json?.text ?? "") || res.status === 429 || res.status >= 500) { await sleep(2500 * (i + 1)); continue; }
-    const body = text.replace(/\s+/g, " ").slice(0, 160);
-    throw new Error(`HTTP ${res.status} bei ${path}: ${body}`);
+    if (res.ok && json?.matches) return json;
+    if (/try again/i.test(json?.text ?? "") || res.status === 429 || res.status >= 500) { await sleep(3000 * (i + 1)); continue; }
+    throw new Error(`HTTP ${res.status} bei ${path}: ${text.replace(/\s+/g, " ").slice(0, 160)}`);
   }
   throw new Error(`Zu viele Versuche: ${path}`);
 }
 
+const toMatch = (m) => ({
+  id: m.uid, source: "xero", map: m.map?.name ?? null, durationSec: m.playtime,
+  score: [m.score?.alpha ?? 0, m.score?.beta ?? 0],
+  winner: (() => { const w = new Set(m.players.filter((p) => p.won).map((p) => (p.team.id === 1 ? 0 : 1))); return w.size === 1 ? [...w][0] : null; })(),
+  players: m.players.map((p) => {
+    const s = p.stats;
+    return {
+      name: canon(p.name), team: p.team.id === 1 ? 0 : 1, playtime: p.playtime,
+      goals: s.goal, assists: s.goalAssist, damage: s.damageDealt, score: s.totalScore, kills: s.kills, deaths: s.deaths,
+      killAssists: s.killAssists, suicides: s.suicides, damageReceived: s.damageReceived, healing: s.healingProvided,
+      healingReceived: s.healingReceived, rebounds: s.rebound, offense: s.offense, offenseAssists: s.offenseAssist,
+      defense: s.defense, defenseAssists: s.defenseAssist, apiAssists: s.assists, tags: p.tags ?? [],
+    };
+  }),
+});
+
 const data = JSON.parse(readFileSync(FILE, "utf8"));
 const known = new Set(data.matches.flatMap((m) => [m.id, m.legacyId].filter(Boolean)));
 
-// uid -> { match, players: [{ name, won }] }
-const seen = new Map();
-const live = { tdUids: {}, totals: {} }; // pro Spieler: aktuelle TD-Match-IDs + Summen
+const fetched = new Map(); // uid -> API-Match
+const chains = []; // pro Spieler: Gruppen-Match-IDs, älteste zuerst
+const tail = []; // IDs, die in einer Liste NACH einem bekannten Match stehen (= älter als Bekanntes)
 for (const name of CREW) {
-  const { matches } = await api(`/api/match/player/${encodeURIComponent(name)}?limit=${LIMIT}`);
-  live.tdUids[name] = matches.filter((m) => m.mode?.abbreviation === "TD").map((m) => m.uid);
-  await sleep(2200);
-  const p = (await api(`/api/player/${encodeURIComponent(name)}`)).player;
-  live.totals[name] = p?.stats?.matches?.td ?? null;
-  for (const m of matches) {
-    if (known.has(m.uid) || m.mode?.abbreviation !== "TD") continue;
-    if (!seen.has(m.uid)) seen.set(m.uid, { match: m, players: [] });
-    seen.get(m.uid).players.push({ name, won: m.won });
+  const { matches } = await api(`/api/match/player/${encodeURIComponent(name)}?players=1&limit=25`);
+  const group = matches.filter((m) => m.mode?.name === "Touchdown" && (m.players?.length ?? 0) >= 2 && m.players.every((p) => crewSet.has(canon(p.name).toLowerCase())));
+  let seenKnown = false;
+  for (const m of group) {
+    if (known.has(m.uid)) { seenKnown = true; continue; }
+    if (seenKnown) tail.push(m.uid); // älter als ein bekanntes Match: Lücke, nicht "neu"
+    fetched.set(m.uid, m);
   }
-  await sleep(2200);
+  chains.push(group.map((m) => m.uid).reverse());
+  await sleep(3000);
 }
 
-const today = new Date().toISOString().slice(0, 10);
-const added = [];
-for (const { match: m, players } of seen.values()) {
-  const { alpha, beta } = m.score;
-  if (alpha === beta) continue; // Unentschieden: Team nicht ableitbar
-  const winnerTeam = alpha > beta ? 0 : 1;
-  const rows = players.map((p) => ({ name: p.name, team: p.won === 1 ? winnerTeam : 1 - winnerTeam }));
-  const a = rows.filter((r) => r.team === 0).length;
-  const b = rows.length - a;
-  if (a !== b || a < 2) continue; // nur ausgeglichene Crew-Matches (mind. 2v2)
-  added.push({
-    id: m.uid, source: "api", lite: true, date: today, dateEstimated: true, seenAt: new Date().toISOString(),
-    map: m.map?.name ?? null, durationSec: m.playtime, score: [alpha, beta], winner: winnerTeam,
-    players: rows.map((r) => ({ name: r.name, team: r.team, playtime: m.playtime, goals: null, assists: null, damage: null, score: null, kills: null, deaths: null })),
-  });
-}
+const tailSet = new Set(tail);
+const newIds = [...fetched.keys()].filter((u) => !known.has(u) && !tailSet.has(u));
+const gaps = [...fetched.keys()].filter((u) => !known.has(u) && tailSet.has(u));
 
-// --- Zuwachs der Summen (nur Zeiträume ohne Pub-Matches) ---
-const LIVE_FILE = new URL("../data/live-stats.json", import.meta.url);
-let store = { since: new Date().toISOString().slice(0, 10), snapshots: {}, extra: {} };
-let storeBefore = "";
-try { storeBefore = readFileSync(LIVE_FILE, "utf8"); store = JSON.parse(storeBefore); } catch {}
-const addedIds = new Set(added.map((m) => m.id));
-const KEYS = ["wins", "losses", "goals", "goalAssists", "offense", "offenseAssists", "defense", "defenseAssists", "kills", "killAssists", "offenseRebound", "heal"];
-for (const name of CREW) {
-  const now = live.totals[name];
-  if (!now) continue;
-  const prev = store.snapshots[name];
-  if (prev) {
-    const fresh = live.tdUids[name].filter((u) => !prev.uids.includes(u));
-    const diff = Object.fromEntries(KEYS.map((k) => [k, (now[k] ?? 0) - (prev.totals[k] ?? 0)]));
-    const changed = KEYS.some((k) => diff[k] !== 0);
-    if (fresh.length && fresh.every((u) => addedIds.has(u) || known.has(u))) {
-      // nur Crew-Matches in diesem Zeitraum -> Zuwachs zählt
-      const ex = (store.extra[name] ??= Object.fromEntries(KEYS.map((k) => [k, 0])));
-      for (const k of KEYS) ex[k] += diff[k];
-      console.log(`  Zuwachs ${name}: ${fresh.length} Match(es)  +${diff.goals} Tore  +${diff.kills} Kills`);
-    } else if (changed) {
-      console.log(`  ${name}: Zeitraum enthält Pub-/Fremd-Matches (${fresh.length} neu) – Zuwachs verworfen`);
-    }
+// Chronologische Reihenfolge der neuen Matches aus den Teil-Reihenfolgen (einfache topologische Sortierung)
+const first = new Map();
+for (const c of chains) for (const u of c) if (!first.has(u)) first.set(u, first.size);
+const succ = new Map(newIds.map((u) => [u, new Set()]));
+const indeg = new Map(newIds.map((u) => [u, 0]));
+for (const c of chains) {
+  const ids = c.filter((u) => succ.has(u));
+  for (let i = 0; i + 1 < ids.length; i++) {
+    if (!succ.get(ids[i]).has(ids[i + 1])) { succ.get(ids[i]).add(ids[i + 1]); indeg.set(ids[i + 1], indeg.get(ids[i + 1]) + 1); }
   }
-  store.snapshots[name] = { uids: live.tdUids[name], totals: now };
 }
+const order = [];
+const ready = newIds.filter((u) => indeg.get(u) === 0).sort((a, b) => first.get(a) - first.get(b));
+while (ready.length) {
+  const u = ready.shift();
+  order.push(u);
+  for (const s of succ.get(u)) { indeg.set(s, indeg.get(s) - 1); if (indeg.get(s) === 0) ready.push(s); }
+  ready.sort((a, b) => first.get(a) - first.get(b));
+}
+for (const u of newIds) if (!order.includes(u)) order.push(u); // Widersprüche: Rest hinten anfügen
 
-console.log(`Gesehen: ${seen.size} unbekannte TD-Matches, übernommen: ${added.length}`);
-for (const m of added) console.log(`  ${m.id}  ${m.score.join(":")}  ${m.map}  ${m.durationSec}s  ${m.players.map((p) => `${p.name}(${p.team ? "B" : "A"})`).join(" ")}`);
-// nur schreiben, wenn sich etwas geändert hat (sonst gäbe es alle 15 Min. einen Commit)
-if (!DRY && JSON.stringify(store) !== storeBefore) writeFileSync(LIVE_FILE, JSON.stringify(store));
+// Datum: heute (Berliner Zeit); ein Match ist beim Sync höchstens ~20 Minuten alt
+const berlin = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(d);
+const date = berlin(new Date(Date.now() - 20 * 60 * 1000));
+const added = order.map((u) => ({ ...toMatch(fetched.get(u)), date, seenAt: new Date().toISOString() }));
+
+console.log(`Neue Crew-Matches: ${added.length}${gaps.length ? `  (+${gaps.length} ältere Lücken-Matches übersprungen: ${gaps.join(", ")})` : ""}`);
+for (const m of added) console.log(`  ${m.id} ${m.score.join(":")} ${m.players.length} Spieler  ${m.players.map((p) => `${p.name} ${p.kills}/${p.deaths}`).join(", ")}`);
 if (!added.length || DRY) process.exit(0);
-added.reverse(); // Listen sind neueste zuerst
 data.matches.push(...added);
 writeFileSync(FILE, JSON.stringify(data));
 console.log(`Gespeichert (gesamt ${data.matches.length}).`);

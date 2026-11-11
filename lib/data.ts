@@ -2,7 +2,6 @@ import { unstable_cache } from "next/cache";
 import { hasDb, loadCrewFromDb, loadMatchesFromDb, loadSeasonsFromDb } from "./db";
 import { demoMatches, demoSeasons } from "./demo";
 import { processMatches, type EloResult } from "./elo";
-import liveStats from "../data/live-stats.json";
 import { STATIC_CREW, staticMatches, staticSeasons } from "./sources/static";
 import type { Match, Season } from "./types";
 
@@ -82,14 +81,6 @@ export async function getDataset(seasonParam?: string | null): Promise<Dataset> 
     for (const p of result.players.values()) {
       for (const k of Object.keys(p.teammates)) if (!set.has(k.toLowerCase())) delete p.teammates[k];
       for (const k of Object.keys(p.opponents)) if (!set.has(k.toLowerCase())) delete p.opponents[k];
-    }
-  }
-  // Zuwachs aus den Xero-Summen (nur Crew-Zeiträume, siehe scripts/sync-matches-api.mjs): gilt für die laufende Saison und Allzeit
-  if (!demo && (!season || !season.endsAt)) {
-    const extra = (liveStats as { extra?: Record<string, { goals?: number }> }).extra ?? {};
-    for (const [name, ex] of Object.entries(extra)) {
-      const key = [...result.players.keys()].find((k) => k.toLowerCase() === name.toLowerCase());
-      if (key && ex.goals) result.players.get(key)!.touchdowns += ex.goals;
     }
   }
   return { ...result, seasons, season, crew, demo };
