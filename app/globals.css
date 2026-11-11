@@ -203,6 +203,9 @@ h2::before { content: "◆ "; color: var(--accent2); }
   mask-image: linear-gradient(to top, #000 50%, transparent 100%);
 }
 .card.hot > *:not(.fire-video) { position: relative; z-index: 1; }
+.hot-band { position: relative; overflow: hidden; }
+.hot-band > *:not(.fire-video) { position: relative; z-index: 1; }
+.hot-band .fire-video { opacity: 0.75; clip-path: none; width: 360px; max-width: 70%; left: 0; -webkit-mask-image: linear-gradient(to top, #000 45%, transparent 100%), linear-gradient(to right, #000 55%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to top, #000 45%, transparent 100%), linear-gradient(to right, #000 55%, transparent 100%); mask-composite: intersect; }
 .card.hot::before { border-color: oklch(0.78 0.17 60 / 55%); }
 @media (prefers-reduced-motion: reduce) { .fire-video { display: none; } }
 

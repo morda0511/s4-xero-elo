@@ -135,6 +135,7 @@ export default async function Leaderboard({
 
         {hotOthers.map((p) => (
           <div key={p.name} className="hot-band">
+            <FireVideo />
             <span className="tag">
               <FlameIcon size={16} /> Gerade heiß
             </span>
