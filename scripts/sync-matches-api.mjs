@@ -6,7 +6,8 @@
 // mit Kills, Toden, Schaden, Score, Spielzeit usw. (so macht es auch das Dashboard des Kollegen).
 // Es zählen nur Touchdown-Matches, in denen AUSSCHLIESSLICH Crew-Mitglieder spielen.
 // Die API liefert kein Datum: neue Matches bekommen den heutigen Tag (der Sync läuft alle 15 Minuten).
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const CREW = (process.env.CREW ?? "Malena,Nebus.,Morda,ZeroO,-Darkstar,BickD4ckEnergy,Kesny,Aferdita,Troniix,Tess1509,Anbuu")
   .split(",").map((s) => s.trim()).filter(Boolean);
@@ -16,7 +17,7 @@ const crewSet = new Set(CREW.map((c) => c.toLowerCase()));
 const { XERO_API_KEY, XERO_API_SECRET } = process.env;
 if (!XERO_API_KEY || !XERO_API_SECRET) { console.error("XERO_API_KEY / XERO_API_SECRET fehlen."); process.exit(1); }
 const DRY = process.env.DRY === "1";
-const FILE = new URL("../data/site-matches.json", import.meta.url);
+const FILE = process.env.DATA_FILE ? pathToFileURL(process.env.DATA_FILE) : new URL("../data/site-matches.json", import.meta.url);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function api(path) {
@@ -76,10 +77,21 @@ const first = new Map();
 for (const c of chains) for (const u of c) if (!first.has(u)) first.set(u, first.size);
 const succ = new Map(newIds.map((u) => [u, new Set()]));
 const indeg = new Map(newIds.map((u) => [u, 0]));
+// Kante nur hinzufügen, wenn sie keinen Widerspruch (Kreis) erzeugt – die API liefert manchmal Duplikate
+const reaches = (from, to) => {
+  const stack = [from], seen = new Set();
+  while (stack.length) {
+    const n = stack.pop();
+    if (n === to) return true;
+    if (!seen.has(n)) { seen.add(n); stack.push(...succ.get(n)); }
+  }
+  return false;
+};
 for (const c of chains) {
-  const ids = c.filter((u) => succ.has(u));
+  const ids = [...new Set(c.filter((u) => succ.has(u)))]; // Duplikate entfernen
   for (let i = 0; i + 1 < ids.length; i++) {
-    if (!succ.get(ids[i]).has(ids[i + 1])) { succ.get(ids[i]).add(ids[i + 1]); indeg.set(ids[i + 1], indeg.get(ids[i + 1]) + 1); }
+    const [x, y] = [ids[i], ids[i + 1]];
+    if (x !== y && !succ.get(x).has(y) && !reaches(y, x)) { succ.get(x).add(y); indeg.set(y, indeg.get(y) + 1); }
   }
 }
 const order = [];
@@ -100,6 +112,20 @@ const added = order.map((u) => ({ ...toMatch(fetched.get(u)), date, seenAt: new 
 console.log(`Neue Crew-Matches: ${added.length}${gaps.length ? `  (+${gaps.length} ältere Lücken-Matches übersprungen: ${gaps.join(", ")})` : ""}`);
 for (const m of added) console.log(`  ${m.id} ${m.score.join(":")} ${m.players.length} Spieler  ${m.players.map((p) => `${p.name} ${p.kills}/${p.deaths}`).join(", ")}`);
 if (!added.length || DRY) process.exit(0);
-data.matches.push(...added);
-writeFileSync(FILE, JSON.stringify(data));
+
+// Sicherheitsprüfung vor dem Speichern: nur plausible, noch nicht vorhandene Matches
+const ok = added.filter((m) => {
+  const teams = new Set(m.players.map((p) => p.team));
+  const good = !known.has(m.id) && m.players.length >= 2 && teams.size === 2 && m.score.every(Number.isFinite) && m.players.every((p) => Number.isFinite(p.kills) && Number.isFinite(p.deaths));
+  if (!good) console.error(`  ! Match ${m.id} verworfen (unplausibel)`);
+  return good;
+});
+if (ok.length !== added.length) { console.error("Abbruch: unplausible Matches gefunden – nichts gespeichert."); process.exit(1); }
+const before = data.matches.length;
+data.matches.push(...ok);
+if (data.matches.length !== before + ok.length || new Set(data.matches.map((m) => m.id)).size !== data.matches.length) { console.error("Abbruch: Doppelte IDs – nichts gespeichert."); process.exit(1); }
+// atomar schreiben: erst Temp-Datei, dann umbenennen (kaputte Datei bei Absturz unmöglich)
+const tmp = new URL(FILE.href + ".tmp");
+writeFileSync(tmp, JSON.stringify(data));
+renameSync(tmp, FILE);
 console.log(`Gespeichert (gesamt ${data.matches.length}).`);

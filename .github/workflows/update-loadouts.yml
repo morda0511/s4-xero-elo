@@ -35,5 +35,6 @@ jobs:
             echo "Keine Änderungen."
           else
             git commit -m "Ausrüstung aktualisiert"
+            git pull --rebase
             git push
           fi
