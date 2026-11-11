@@ -144,11 +144,6 @@ h2::before { content: "◆ "; color: var(--accent2); }
 /* ---------- Hero + Siegertreppchen ---------- */
 .hero {
   position: relative; overflow: hidden; margin-bottom: 8px; padding: 22px 24px 18px;
-  border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(700px 260px at 15% 0%, oklch(0.82 0.15 200 / 20%), transparent 70%),
-    radial-gradient(600px 260px at 90% 10%, oklch(0.68 0.25 350 / 18%), transparent 70%),
-    linear-gradient(180deg, oklch(0.16 0.04 270 / 40%), transparent);
 }
 .hero > * { position: relative; z-index: 1; }
 .hero-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
