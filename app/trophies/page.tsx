@@ -121,11 +121,11 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
         <div className="section-head">
           <h2>Auszeichnungen</h2>
           <div className="seg">
-            <Link href="/trophies" className={!cat ? "on" : undefined}>
+            <Link href="/trophies" className={!cat ? "on" : undefined} scroll={false}>
               Alle
             </Link>
             {CATEGORIES.map((c) => (
-              <Link key={c} href={`/trophies?cat=${encodeURIComponent(c)}`} className={cat === c ? "on" : undefined}>
+              <Link key={c} href={`/trophies?cat=${encodeURIComponent(c)}`} className={cat === c ? "on" : undefined} scroll={false}>
                 {c}
               </Link>
             ))}
