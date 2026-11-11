@@ -339,6 +339,32 @@ tr.best-row td { background: oklch(0.85 0.16 85 / 6%); }
 .unlock-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line-strong); background: oklch(0.2 0.045 268 / 70%); font-size: 15px; white-space: nowrap; }
 .unlock-chip b { font-weight: 700; }
 
+/* Trophäenschrank: Karten, Rekord-Liste */
+.trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+.trophy { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.trophy-head { display: flex; gap: 12px; align-items: center; }
+.trophy-icon { font-size: 30px; line-height: 1; }
+.trophy-name { display: block; font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
+.trophy-desc { display: block; font-size: 14px; color: var(--muted); line-height: 1.2; }
+.holders { display: grid; gap: 6px; }
+.holder-row { display: grid; grid-template-columns: 16px 14px 1fr auto; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+.holder-rank { font-family: var(--font-display); font-size: 12px; color: var(--muted); }
+.holder-name { font-weight: 700; font-size: 17px; }
+.holder-name:hover { color: var(--accent); }
+.holder-val { font-family: var(--font-display); font-size: 14px; }
+.holder-none { padding: 6px 0; }
+.trophy-foot { font-size: 13px; margin-top: auto; }
+.rec-list { display: grid; }
+.rec-row { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.rec-row:first-child { border-top: 0; }
+.rec-icon { font-size: 20px; text-align: center; }
+.rec-main { display: grid; line-height: 1.2; min-width: 0; }
+.rec-label { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.rec-holder { font-weight: 700; font-size: 16px; }
+.rec-value { font-family: var(--font-display); font-size: 17px; white-space: nowrap; }
+.unlock-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px 24px; }
+.section-head .seg { flex-wrap: wrap; }
+
 /* ---------- Tabellen ---------- */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
