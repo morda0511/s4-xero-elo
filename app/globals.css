@@ -30,15 +30,25 @@
 html, body { margin: 0; padding: 0; }
 body {
   background-color: var(--bg);
-  background-image:
-    linear-gradient(oklch(0.82 0.15 200 / 4%) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(0.82 0.15 200 / 4%) 1px, transparent 1px);
-  background-size: 40px 40px;
   color: var(--text);
   font-family: var(--font-body);
   font-size: 17px;
   line-height: 1.4;
   min-height: 100vh;
+}
+/* Hintergrundbild auf jeder Seite (fest, scrollt nicht mit) + abdunkelnder Schleier für gute Lesbarkeit + feines Gitter */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    linear-gradient(180deg, oklch(0.14 0.03 270 / 45%) 0%, oklch(0.14 0.03 270 / 72%) 55%, oklch(0.14 0.03 270 / 86%) 100%),
+    url("/bg.webp") center top / cover no-repeat;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(oklch(0.82 0.15 200 / 4%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.82 0.15 200 / 4%) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 a { color: inherit; text-decoration: none; }
 a.link { color: var(--accent); }
@@ -112,7 +122,8 @@ h2::before { content: "◆ "; color: var(--accent2); }
 .card { position: relative; isolation: isolate; padding: 18px; }
 .card::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(160deg, oklch(0.21 0.05 268 / 92%), oklch(0.16 0.035 270 / 92%));
+  background: linear-gradient(160deg, oklch(0.21 0.05 268 / 84%), oklch(0.16 0.035 270 / 86%));
+  backdrop-filter: blur(6px);
   border: 1px solid var(--line);
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
 }
