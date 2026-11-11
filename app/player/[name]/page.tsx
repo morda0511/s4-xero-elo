@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EloChart } from "@/components/EloChart";
+import { Characters } from "@/components/Characters";
 import { MatchGrid } from "@/components/MatchGrid";
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { Avatar, DemoBanner, Form, Stat, Streak, TierBadge, WinBar } from "@/components/ui";
@@ -196,6 +197,8 @@ export default async function PlayerPage({
           />
         </aside>
       </div>
+
+      <Characters name={name} />
 
       <div className="section grid g2">
         {relTable("Mitspieler", byGames(p.teammates), "Winrate zusammen")}

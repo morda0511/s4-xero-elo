@@ -238,6 +238,27 @@ h2::before { content: "◆ "; color: var(--accent2); }
 .profile-side { display: grid; gap: 16px; align-content: start; }
 .profile-side .stat .value a:hover { text-decoration: underline; }
 
+/* ---------- Profil: Charaktere & Ausrüstung ---------- */
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.section-head h2 { margin: 0; }
+.char-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+.char-panel { padding: 16px 18px 18px; }
+.char-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.char-no { font-family: var(--font-display); font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em; }
+.char-gender { font-size: 14px; font-weight: 600; }
+.char-gender.m, .char-fig.m { color: #3d8bff; } .char-gender.f, .char-fig.f { color: #ff5fa0; }
+.char-body { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.char-col { display: grid; gap: 10px; }
+.char-fig { font-size: 78px; line-height: 1; opacity: 0.35; text-align: center; flex: 1; text-shadow: 0 0 30px currentColor; }
+.char-weapons { display: flex; justify-content: space-between; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.eq { display: grid; justify-items: center; gap: 3px; width: 96px; text-align: center; }
+.eq .type { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.eq .name { font-size: 12px; line-height: 1.15; font-weight: 600; overflow-wrap: anywhere; min-height: 28px; }
+.eq.empty { opacity: 0.45; }
+.slot.big { width: 60px; height: 60px; background: oklch(0.14 0.03 270 / 70%); }
+.slot.big img { width: 52px; height: 52px; }
+@media (max-width: 480px) { .char-grid { grid-template-columns: 1fr; } .eq { width: 84px; } .char-fig { font-size: 56px; } }
+
 /* ---------- Tabellen ---------- */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }

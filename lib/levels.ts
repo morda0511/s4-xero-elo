@@ -9,6 +9,7 @@ export interface Character { slot: number; gender: string | null; items: Record<
 interface PlayerLoadout { level: number | null; characters: Character[] }
 
 const PLAYERS = (loadouts as unknown as { players: Record<string, PlayerLoadout> }).players;
+export const loadoutsFetchedAt: string | null = (loadouts as unknown as { fetchedAt?: string }).fetchedAt ?? null;
 
 function find(name: string): PlayerLoadout | null {
   const key = Object.keys(PLAYERS).find((k) => k.toLowerCase() === name.toLowerCase());
