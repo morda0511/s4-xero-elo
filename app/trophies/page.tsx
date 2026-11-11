@@ -2,9 +2,7 @@ import Link from "next/link";
 import { DemoBanner, PlayerLink } from "@/components/ui";
 import { buildAchievements, CATEGORIES, TIER_COLOR, TIER_NAME, type Achievement, type Category } from "@/lib/achievements";
 import { ALL_TIME, getDataset } from "@/lib/data";
-import { dayLabel } from "@/lib/format";
 import { buildRecords } from "@/lib/records";
-import { getRecentUnlocks } from "@/lib/unlocks";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Trophäenschrank" };
@@ -26,9 +24,6 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
   const maxPoints = Math.max(1, ...ranked.map((p) => points(p.name)));
 
   const records = buildRecords(ds.players, ds.matches);
-  const unlocks = await getRecentUnlocks();
-  const byDay = new Map<string, typeof unlocks>();
-  for (const u of unlocks) byDay.set(u.date, [...(byDay.get(u.date) ?? []), u]);
 
   // Pro Auszeichnung: die drei Besten
   const template: Achievement[] = achOf.get(ranked[0]?.name ?? "") ?? [];
@@ -174,38 +169,6 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
             </div>
           </div>
         ))}
-      </section>
-
-      <section className="section">
-        <div className="card">
-          <h2>Zuletzt freigeschaltet</h2>
-          {unlocks.length === 0 ? (
-            <p className="muted" style={{ margin: 0 }}>
-              In den letzten Spielabenden wurde nichts Neues freigeschaltet.
-            </p>
-          ) : (
-            <div className="unlock-cols">
-              {[...byDay.entries()].map(([day, list]) => (
-                <div key={day} className="unlock-day">
-                  <div className="unlock-date">{dayLabel(day + "T12:00:00Z")}</div>
-                  {list.map((u) => (
-                    <div key={u.name + u.id} className="unlock-row">
-                      <span className="medal" style={{ background: TIER_COLOR[u.tier] }} />
-                      <span>
-                        {u.icon} <b>{u.achName}</b> <span style={{ color: TIER_COLOR[u.tier] }}>{TIER_NAME[u.tier]}</span>
-                        <br />
-                        <Link className="link" href={`/player/${encodeURIComponent(u.name)}?${q}`}>
-                          {u.name}
-                        </Link>{" "}
-                        <span className="muted">· {u.value}</span>
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
       </section>
     </>
   );
