@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Sparkline } from "@/components/EloChart";
 import { MatchRow } from "@/components/MatchRow";
 import { SeasonPicker } from "@/components/SeasonPicker";
-import { DemoBanner, FlameIcon, Form, PlayerLink, Stat, Streak, TierBadge, TrophyIcon } from "@/components/ui";
+import { DemoBanner, FlameIcon, Form, PlayerLink, Streak, TierBadge, TrophyIcon } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { kd, pct, relative, signed } from "@/lib/format";
 import { TIERS, UNRANKED, tierFor } from "@/lib/tiers";
@@ -46,14 +46,14 @@ export default async function Leaderboard({
       gain: p.history.filter((h) => new Date(h.playedAt).getTime() >= weekAgo).reduce((s, h) => s + h.delta, 0),
     }))
     .sort((a, b) => b.gain - a.gain);
-  const top = [...placed].sort((a, b) => b.elo - a.elo)[0];
-  const recent = [...ds.matches].reverse().slice(0, 6);
+  const recent = [...ds.matches].reverse().slice(0, 7);
   // Gerade heiß: 3+ Siege in Folge oder mindestens +100 ELO in 7 Tagen
   const gainOf = new Map(gains.map((g) => [g.p.name, g.gain]));
   const hotInfo = (p: PlayerStats): string | null =>
     p.streak >= 3 ? `${p.streak} Siege in Folge` : (gainOf.get(p.name) ?? 0) >= 100 ? `${signed(gainOf.get(p.name) ?? 0)} diese Woche` : null;
-  const podium = [...placed].sort((a, b) => b.elo - a.elo).slice(0, 3);
-  const podiumOrder = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
+  const podium = [...placed].sort((a, b) => b.elo - a.elo).slice(0, 5);
+  // Anordnung: #4 #2 #1 #3 #5 (Platz 1 in der Mitte, etwas höher)
+  const podiumOrder = [3, 1, 0, 2, 4].map((i) => podium[i]).filter(Boolean);
   const hotOthers = placed.filter((p) => !podium.includes(p) && hotInfo(p)).sort((a, b) => b.elo - a.elo);
   const tierCounts = TIERS.map((t) => ({ t, n: placed.filter((p) => tierFor(p.elo, p.games).id === t.id).length }));
   const maxTier = Math.max(1, ...tierCounts.map((x) => x.n));
@@ -77,9 +77,20 @@ export default async function Leaderboard({
             <h1>Rangliste</h1>
             <p className="sub">Fortschritt, Form und Rivalitäten deiner Crew – Match für Match.</p>
           </div>
-          <Suspense>
-            <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
-          </Suspense>
+          <div className="hero-side">
+            <div className="hero-chips">
+              <span className="chip-stat"><b>{ds.matches.length}</b> Matches{recent[0] ? <small> · letztes {relative(recent[0].playedAt)}</small> : null}</span>
+              <span className="chip-stat"><b>{all.length}</b> Spieler</span>
+              {gains[0] && gains[0].gain > 0 && (
+                <span className="chip-stat">
+                  <b>{gains[0].p.name}</b> <i className="pos">{signed(gains[0].gain)}</i> <small>Aufsteiger (7 Tage)</small>
+                </span>
+              )}
+            </div>
+            <Suspense>
+              <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />
+            </Suspense>
+          </div>
         </div>
 
         {podiumOrder.length > 0 && (
@@ -88,7 +99,7 @@ export default async function Leaderboard({
               const pos = podium.indexOf(p) + 1;
               const hot = hotInfo(p);
               return (
-                <div key={p.name} className={`card ${pos === 1 ? "p1" : ""}`}>
+                <div key={p.name} className={`card ${pos === 1 ? "p1" : ""}`} style={{ "--rank": pos } as React.CSSProperties}>
                   <div className="pod-top">
                     <span className="pod-rank">#{pos}</span>
                     {pos === 1 ? <TrophyIcon className="streak-hot" /> : null}
@@ -132,22 +143,9 @@ export default async function Leaderboard({
         ))}
       </section>
 
-      <div className="grid g4 section">
-        <Stat label="Matches" value={ds.matches.length} hint={recent[0] ? `letztes ${relative(recent[0].playedAt)}` : "–"} />
-        <Stat label="Aktive Spieler" value={all.length} hint={`${placed.length} platziert`} />
-        <Stat
-          label="Nummer 1"
-          value={top ? <Link href={`/player/${encodeURIComponent(top.name)}?${q}`}>{top.name}</Link> : "–"}
-          hint={top ? `${top.elo} ELO · ${pct(top.winrate)} Winrate` : undefined}
-        />
-        <Stat
-          label="Aufsteiger (7 Tage)"
-          value={gains[0] && gains[0].gain > 0 ? gains[0].p.name : "–"}
-          hint={gains[0] && gains[0].gain > 0 ? <span className="pos">{signed(gains[0].gain)} ELO</span> : "keine Matches"}
-        />
-      </div>
-
-      <div className="section card tight">
+      <div className="home-grid section">
+        <div className="home-left">
+      <div className="card tight">
         <div className="table-wrap">
           <table>
             <thead>
@@ -162,8 +160,8 @@ export default async function Leaderboard({
                 {sortLink("kd", "K/D", "num hide-sm")}
                 {sortLink("avgScore", "Ø Punkte", "num hide-sm")}
                 {sortLink("mvps", "MVP", "num hide-sm")}
-                {sortLink("peakElo", "Peak", "num hide-sm")}
-                <th className="hide-sm">Trend</th>
+                {sortLink("peakElo", "Peak", "num hide-sm hide-lg")}
+                <th className="hide-sm hide-lg">Trend</th>
                 <th className="hide-sm">Form</th>
                 <th>Serie</th>
               </tr>
@@ -189,8 +187,8 @@ export default async function Leaderboard({
                     <td className="num hide-sm">{kd(p.kd)}</td>
                     <td className="num hide-sm">{p.avgScore.toFixed(0)}</td>
                     <td className="num hide-sm">{p.mvps}</td>
-                    <td className="num hide-sm muted">{p.peakElo}</td>
-                    <td className="hide-sm">
+                    <td className="num hide-sm hide-lg muted">{p.peakElo}</td>
+                    <td className="hide-sm hide-lg">
                       <Sparkline points={p.history} />
                     </td>
                     <td className="hide-sm">
@@ -221,19 +219,20 @@ export default async function Leaderboard({
         )}
       </p>
 
-      <div className="section grid g2">
-        <div className="card tight">
-          <div style={{ padding: "16px 16px 4px", display: "flex", justifyContent: "space-between" }}>
-            <h2>Letzte Matches</h2>
-            <Link className="link" href={`/matches?${q}`}>
-              Alle →
-            </Link>
-          </div>
-          {recent.map((m) => (
-            <MatchRow key={m.id} m={m} q={q} />
-          ))}
         </div>
-        <div className="grid" style={{ alignContent: "start" }}>
+
+        <aside className="home-right">
+          <div className="card tight">
+            <div style={{ padding: "16px 16px 4px", display: "flex", justifyContent: "space-between" }}>
+              <h2>Letzte Matches</h2>
+              <Link className="link" href={`/matches?${q}`}>
+                Alle →
+              </Link>
+            </div>
+            {recent.map((m) => (
+              <MatchRow key={m.id} m={m} q={q} />
+            ))}
+          </div>
           <div className="card">
             <h2>Rang-Verteilung</h2>
             {tierCounts.map(({ t, n }) => (
@@ -246,7 +245,7 @@ export default async function Leaderboard({
               </div>
             ))}
           </div>
-        </div>
+        </aside>
       </div>
     </>
   );
