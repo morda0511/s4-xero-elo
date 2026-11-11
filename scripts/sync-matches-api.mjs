@@ -9,8 +9,9 @@
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const CREW = (process.env.CREW ?? "Malena,Nebus.,Morda,ZeroO,-Darkstar,BickD4ckEnergy,Kesny,Aferdita,Troniix,Tess1509,Anbuu")
-  .split(",").map((s) => s.trim()).filter(Boolean);
+const CREW = process.env.CREW
+  ? process.env.CREW.split(",").map((s) => s.trim()).filter(Boolean)
+  : JSON.parse(readFileSync(new URL("../data/crew.json", import.meta.url), "utf8")).crew;
 const ALIASES = { Nebus: "Nebus.", Darkstar: "-Darkstar", BicKD4ckEnergy: "BickD4ckEnergy" };
 const canon = (n) => ALIASES[n] ?? n;
 const crewSet = new Set(CREW.map((c) => c.toLowerCase()));

@@ -11,7 +11,6 @@ const LINKS = [
   ["/h2h", "Head-to-Head"],
   ["/balancer", "Team-Balancer"],
   ["/seasons", "Saisons"],
-  ["/about", "So funktioniert's"],
 ] as const;
 
 export function NavLinks() {

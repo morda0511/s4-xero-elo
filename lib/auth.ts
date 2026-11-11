@@ -3,28 +3,28 @@ import { cookies } from "next/headers";
 
 const COOKIE = "s4_admin";
 
-const token = (pw: string) => createHash("sha256").update(`s4-elo:${pw}`).digest("hex");
+// Standard-Zugang für die Crew: Benutzer "admin", Passwort "team" (in Vercel mit ADMIN_USER / ADMIN_PASSWORD änderbar).
+const USER = () => process.env.ADMIN_USER ?? "admin";
+const PASS = () => process.env.ADMIN_PASSWORD ?? "team";
+
+const token = (user: string, pw: string) => createHash("sha256").update(`s4-elo:${user}:${pw}`).digest("hex");
 
 export function adminConfigured() {
-  return Boolean(process.env.ADMIN_PASSWORD);
+  return true;
 }
 
-export function checkPassword(pw: string) {
-  const real = process.env.ADMIN_PASSWORD;
-  if (!real) return false;
-  const a = Buffer.from(token(pw));
-  const b = Buffer.from(token(real));
+export function checkLogin(user: string, pw: string) {
+  const a = Buffer.from(token(user.trim().toLowerCase(), pw));
+  const b = Buffer.from(token(USER().toLowerCase(), PASS()));
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export async function isAdmin() {
-  const real = process.env.ADMIN_PASSWORD;
-  if (!real) return false;
-  return (await cookies()).get(COOKIE)?.value === token(real);
+  return (await cookies()).get(COOKIE)?.value === token(USER().toLowerCase(), PASS());
 }
 
 export async function login() {
-  (await cookies()).set(COOKIE, token(process.env.ADMIN_PASSWORD!), {
+  (await cookies()).set(COOKIE, token(USER().toLowerCase(), PASS()), {
     httpOnly: true,
     secure: true,
     sameSite: "lax",

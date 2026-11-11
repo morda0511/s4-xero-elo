@@ -1,3 +1,4 @@
+import crewFile from "../../data/crew.json";
 import raw from "../../data/site-matches.json";
 import type { Match, Season } from "../types";
 
@@ -85,4 +86,4 @@ export function staticSeasons(): Season[] {
 /** Keine Gäste: Matches mit Spielern außerhalb der Crew zählen nicht (die alte Seite zählt 2 Matches mit einem Gast, daher 1–2 ELO Unterschied). */
 export const STATIC_GUESTS: string[] = [];
 
-export const STATIC_CREW = ["Malena", "Nebus.", "Morda", "ZeroO", "-Darkstar", "BickD4ckEnergy", "Kesny", "Aferdita", "Troniix", "Tess1509", "Anbuu"];
+export const STATIC_CREW: string[] = crewFile.crew;
