@@ -1,0 +1,47 @@
+# Holt alle 15 Minuten neue Crew-Matches von Xero und speichert sie in data/site-matches.json.
+# Ändert sich etwas, wird committet – Vercel baut die Seite dann automatisch neu (ca. 1–2 Min.).
+# Einrichtung: GitHub → Repo → Settings → Secrets and variables → Actions → New repository secret
+#   XERO_COOKIE = kompletter Cookie-Header eines eingeloggten xero.gg-Accounts
+name: Matches synchronisieren
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: sync-matches
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Neue Matches abfragen
+        env:
+          XERO_COOKIE: ${{ secrets.XERO_COOKIE }}
+        run: |
+          if [ -z "$XERO_COOKIE" ]; then
+            echo "XERO_COOKIE ist noch nicht als Secret eingetragen – übersprungen."
+          else
+            node scripts/sync-matches.mjs
+          fi
+      - name: Änderungen speichern
+        run: |
+          git config user.name "match-bot"
+          git config user.email "match-bot@users.noreply.github.com"
+          git add data/site-matches.json
+          if git diff --staged --quiet -- data/site-matches.json; then
+            echo "Keine Änderungen."
+          else
+            git commit -m "Neue Matches"
+            git pull --rebase
+            git push
+          fi
