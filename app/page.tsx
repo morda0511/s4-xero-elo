@@ -49,19 +49,10 @@ export default async function Leaderboard({
   const recentAll = [...ds.matches].reverse();
   // so viele Matches zeigen, dass die rechte Karte etwa so hoch ist wie die Spielerliste
   const recent = recentAll.slice(0, Math.max(4, Math.round((list.length * 45 + 40) / 86)));
-  // Gerade heiß: genau EIN Spieler. Heiß-Punkte = ELO-Gewinn der letzten 7 Tage + 20 pro Sieg in Folge.
-  // Voraussetzung: mindestens 3 Siege in Folge oder +100 ELO in 7 Tagen, sonst gibt es keinen.
+  // Gerade heiß: 3+ Siege in Folge oder mindestens +100 ELO in 7 Tagen
   const gainOf = new Map(gains.map((g) => [g.p.name, g.gain]));
-  const heat = (p: PlayerStats) => (gainOf.get(p.name) ?? 0) + 20 * Math.max(0, p.streak);
-  const hotPlayer =
-    [...placed]
-      .filter((p) => p.streak >= 3 || (gainOf.get(p.name) ?? 0) >= 100)
-      .sort((x, y) => heat(y) - heat(x) || y.elo - x.elo)[0] ?? null;
-  const hotInfo = (p: PlayerStats): string | null => {
-    if (p !== hotPlayer) return null;
-    const g = gainOf.get(p.name) ?? 0;
-    return [p.streak >= 3 ? `${p.streak} Siege in Folge` : null, g > 0 ? `${signed(g)} diese Woche` : null].filter(Boolean).join(" · ");
-  };
+  const hotInfo = (p: PlayerStats): string | null =>
+    p.streak >= 3 ? `${p.streak} Siege in Folge` : (gainOf.get(p.name) ?? 0) >= 100 ? `${signed(gainOf.get(p.name) ?? 0)} diese Woche` : null;
   const podium = [...placed].sort((a, b) => b.elo - a.elo).slice(0, 5);
   // Anordnung: #4 #2 #1 #3 #5 (Platz 1 in der Mitte, etwas höher)
   const podiumOrder = [3, 1, 0, 2, 4].map((i) => podium[i]).filter(Boolean);
