@@ -26,16 +26,24 @@ function Card({ a }: { a: Achievement }) {
 /** Auszeichnungen eines Spielers nach Themen: freigeschaltete in Bronze/Silber/Gold, offene mit Fortschritt. */
 export function Achievements({ items }: { items: Achievement[] }) {
   const earned = items.filter((a) => a.tier > 0).length;
-  const gold = items.filter((a) => a.tier === 3).length;
-  const silver = items.filter((a) => a.tier === 2).length;
-  const bronze = items.filter((a) => a.tier === 1).length;
+  const counts = ([5, 4, 3, 2, 1] as const).map((tier) => ({ tier, n: items.filter((a) => a.tier === tier).length }));
   return (
     <section className="section">
       <div className="section-head">
         <h2>Auszeichnungen</h2>
         <span className="muted">
-          {earned} von {items.length} · <span style={{ color: TIER_COLOR[3] }}>{gold}× Gold</span> ·{" "}
-          <span style={{ color: TIER_COLOR[2] }}>{silver}× Silber</span> · <span style={{ color: TIER_COLOR[1] }}>{bronze}× Bronze</span> · Allzeit
+          {earned} von {items.length}
+          {counts
+            .filter((c) => c.n > 0)
+            .map((c) => (
+              <span key={c.tier}>
+                {" · "}
+                <span style={{ color: TIER_COLOR[c.tier] }}>
+                  {c.n}× {TIER_NAME[c.tier]}
+                </span>
+              </span>
+            ))}
+          {" · Allzeit"}
         </span>
       </div>
       {CATEGORIES.map((cat) => {

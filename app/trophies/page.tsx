@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { DemoBanner, PlayerLink } from "@/components/ui";
-import { buildAchievements, CATEGORIES, TIER_COLOR, TIER_NAME, type Achievement, type Category } from "@/lib/achievements";
+import { buildAchievements, CATEGORIES, TIER_COLOR, TIER_NAME, TIER_POINTS, type Achievement, type Category } from "@/lib/achievements";
 import { ALL_TIME, getDataset } from "@/lib/data";
 import { buildRecords } from "@/lib/records";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Trophäenschrank" };
-
-const POINTS = [0, 1, 2, 3];
 
 export default async function Trophies({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {
   const sp = await searchParams;
@@ -18,9 +16,9 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
   const players = [...ds.players.values()].filter((p) => p.games >= 5);
   const achOf = new Map(players.map((p) => [p.name, buildAchievements({ p, matches: ds.matches })]));
   const tiers = (name: string) => achOf.get(name) ?? [];
-  const points = (name: string) => tiers(name).reduce((s, a) => s + POINTS[a.tier], 0);
+  const points = (name: string) => tiers(name).reduce((s, a) => s + TIER_POINTS[a.tier], 0);
   const count = (name: string, tier: number) => tiers(name).filter((a) => a.tier === tier).length;
-  const ranked = [...players].sort((a, b) => points(b.name) - points(a.name) || count(b.name, 3) - count(a.name, 3));
+  const ranked = [...players].sort((a, b) => points(b.name) - points(a.name) || count(b.name, 5) - count(a.name, 5) || count(b.name, 4) - count(a.name, 4) || count(b.name, 3) - count(a.name, 3));
   const maxPoints = Math.max(1, ...ranked.map((p) => points(p.name)));
 
   const records = buildRecords(ds.players, ds.matches);
@@ -32,7 +30,7 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
     .map((a) => {
       const all = ranked.map((p) => ({ name: p.name, a: tiers(p.name).find((x) => x.id === a.id)! }));
       const top = [...all].sort((x, y) => y.a.value - x.a.value).filter((x) => x.a.tier > 0).slice(0, 3);
-      return { a, top, golds: all.filter((x) => x.a.tier === 3).length, total: all.length };
+      return { a, top, golds: all.filter((x) => x.a.tier >= 3).length, highest: all.reduce((m, x) => Math.max(m, x.a.tier), 0), total: all.length };
     });
   const shownCats = CATEGORIES.filter((c) => board.some((b) => b.a.category === c));
 
@@ -42,7 +40,7 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
       <section className="page-hero">
         <p className="kicker">Allzeit · {template.length} Auszeichnungen</p>
         <h1>Trophäenschrank</h1>
-        <p className="sub">Wer sammelt am meisten? Gold zählt 3, Silber 2, Bronze 1 Punkt.</p>
+        <p className="sub">Wer sammelt am meisten? Bronze 1, Silber 2, Gold 3, Platin 5, Diamant 8 Punkte.</p>
       </section>
 
       <div className="split-grid">
@@ -54,6 +52,8 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
                 <tr>
                   <th className="rank">#</th>
                   <th>Spieler</th>
+                  <th className="num" style={{ color: TIER_COLOR[5] }}>Diamant</th>
+                  <th className="num" style={{ color: TIER_COLOR[4] }}>Platin</th>
                   <th className="num" style={{ color: TIER_COLOR[3] }}>Gold</th>
                   <th className="num" style={{ color: TIER_COLOR[2] }}>Silber</th>
                   <th className="num" style={{ color: TIER_COLOR[1] }}>Bronze</th>
@@ -68,6 +68,8 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
                     <td>
                       <PlayerLink name={p.name} q={q} loadout={false} />
                     </td>
+                    <td className="num elo" style={{ color: TIER_COLOR[5] }}>{count(p.name, 5)}</td>
+                    <td className="num elo" style={{ color: TIER_COLOR[4] }}>{count(p.name, 4)}</td>
                     <td className="num elo" style={{ color: TIER_COLOR[3] }}>{count(p.name, 3)}</td>
                     <td className="num elo" style={{ color: TIER_COLOR[2] }}>{count(p.name, 2)}</td>
                     <td className="num elo" style={{ color: TIER_COLOR[1] }}>{count(p.name, 1)}</td>
@@ -136,7 +138,7 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
             <div className="trophy-grid">
               {board
                 .filter((b) => b.a.category === c)
-                .map(({ a, top, golds, total }) => (
+                .map(({ a, top, golds, total, highest }) => (
                   <div key={a.id} className="card trophy">
                     <div className="trophy-head">
                       <span className="trophy-icon">{a.icon}</span>
@@ -162,7 +164,7 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
                       )}
                     </div>
                     <div className="trophy-foot muted">
-                      {golds === 0 ? "Noch kein Gold vergeben" : `${golds} von ${total} haben ${TIER_NAME[3]}`}
+                      {highest >= 4 ? `Höchste vergebene Stufe: ${TIER_NAME[highest]}` : golds === 0 ? "Noch kein Gold vergeben" : `${golds} von ${total} haben Gold oder mehr`}
                     </div>
                   </div>
                 ))}

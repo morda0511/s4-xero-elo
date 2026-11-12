@@ -10,7 +10,7 @@ export interface Unlock {
   id: string;
   achName: string;
   icon: string;
-  tier: 1 | 2 | 3;
+  tier: 1 | 2 | 3 | 4 | 5;
   value: string;
 }
 
@@ -48,7 +48,7 @@ async function compute(): Promise<Unlock[]> {
     for (const [name, achs] of cur) {
       for (const a of achs.values()) {
         const was: Tier = prev.get(name)?.get(a.id)?.tier ?? 0;
-        if (a.tier > was) events.push({ date: day, name, id: a.id, achName: a.name, icon: a.icon, tier: a.tier as 1 | 2 | 3, value: a.format(a.value) });
+        if (a.tier > was) events.push({ date: day, name, id: a.id, achName: a.name, icon: a.icon, tier: a.tier as 1 | 2 | 3 | 4 | 5, value: a.format(a.value) });
       }
     }
     prev = cur;
@@ -57,4 +57,4 @@ async function compute(): Promise<Unlock[]> {
 }
 
 /** Zwischengespeichert, weil die Rechnung mehrere Durchläufe über alle Matches macht. */
-export const getRecentUnlocks = unstable_cache(compute, ["recent-unlocks-v1"], { revalidate: 600, tags: ["matches"] });
+export const getRecentUnlocks = unstable_cache(compute, ["recent-unlocks-v2"], { revalidate: 600, tags: ["matches"] });
