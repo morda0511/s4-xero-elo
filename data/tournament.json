@@ -1,4 +1,37 @@
 {
-  "tournament": null,
+  "tournament": {
+    "id": "mwe13fzc",
+    "createdAt": "2026-11-12T20:56:51.624Z",
+    "afterMatchId": "msX8mxo9",
+    "teams": [
+      {
+        "id": 0,
+        "a": "Morda",
+        "b": "Aferdita",
+        "elo": 1466
+      },
+      {
+        "id": 1,
+        "a": "Nebus.",
+        "b": "BickD4ckEnergy",
+        "elo": 1580
+      },
+      {
+        "id": 2,
+        "a": "Malena",
+        "b": "-Darkstar",
+        "elo": 1568
+      },
+      {
+        "id": 3,
+        "a": "ZeroO",
+        "b": "Kesny",
+        "elo": 1528
+      }
+    ],
+    "bench": [],
+    "groupBo": 1,
+    "finalBo": 3
+  },
   "history": []
 }
