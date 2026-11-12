@@ -85,8 +85,10 @@ export function BalancerClient({ players }: { players: P[] }) {
             setGuestName("");
           }}
         >
-          <input placeholder="Neuer Spieler (startet mit 1000)" value={guestName} onChange={(e) => setGuestName(e.target.value)} style={{ flex: 1 }} />
-          <button type="submit">Hinzufügen</button>
+          <input placeholder="Neuer Spieler (startet mit 1000)" value={guestName} onChange={(e) => setGuestName(e.target.value)} style={{ flex: 1, minWidth: 0 }} />
+          <button type="submit" style={{ flex: "none" }}>
+            Hinzufügen
+          </button>
         </form>
 
         <details style={{ marginTop: 14 }}>
