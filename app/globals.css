@@ -927,3 +927,25 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 .duo-table tr.duo-best td.rank { color: #f5c542; text-shadow: 0 0 12px rgba(245, 197, 66, 0.7); }
 @keyframes duoShine { 0% { background-position: 130% 0; } 55%, 100% { background-position: -30% 0; } }
 @media (prefers-reduced-motion: reduce) { .duo-table tr.duo-best { animation: none; } }
+
+/* Letzte Matches (Startseite) auf dem Handy: ein Team links, eins rechts, Spielstand in der Mitte */
+@media (max-width: 760px) {
+  .home-right .match-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; padding: 10px 8px; align-items: center; }
+  .home-right .match-row .side { font-size: 13px; }
+  .home-right .match-row .side.right { align-items: flex-end; text-align: right; }
+  .home-right .match-row .side.right a { justify-content: flex-end; }
+  .home-right .match-row .side a { flex-wrap: wrap; column-gap: 4px; row-gap: 2px; white-space: normal; }
+  .home-right .match-row .side a .mvp-tag, .home-right .match-row .side a .td-tag { font-size: 8px; padding: 0 3px; line-height: 13px; }
+  .home-right .score { text-align: center; min-width: 52px; font-size: 18px; }
+  .home-right .score small { font-size: 9px; letter-spacing: 0.04em; line-height: 1.25; }
+}
+
+/* Rangliste auf dem Handy: ELO und Veränderung mittig statt ganz rechts */
+@media (max-width: 640px) {
+  .home-left .table-wrap table { table-layout: fixed; width: 100%; }
+  .home-left table th:nth-child(1), .home-left table td:nth-child(1) { width: 11%; }
+  .home-left table th:nth-child(2), .home-left table td:nth-child(2) { width: 46%; }
+  .home-left table th:nth-child(3), .home-left table td:nth-child(3) { width: 25%; text-align: center; }
+  .home-left table th:nth-child(4), .home-left table td:nth-child(4) { width: 18%; text-align: center; }
+  .home-left table th:nth-child(2), .home-left table td:nth-child(2) { text-align: left; }
+}
