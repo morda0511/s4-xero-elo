@@ -1,0 +1,2 @@
+Banner: eine Datei pro Spieler, der Dateiname ist der Spielername (z. B. Morda.jpg, -Darkstar.jpg).
+Bei Namen mit Punkt am Ende (Nebus.) reicht Nebus.jpg. Erlaubt: png, jpg, jpeg, webp.

@@ -11,7 +11,7 @@ import { buildAchievements } from "@/lib/achievements";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { bestTeammate, favoriteVictim, nemesis } from "@/lib/elo";
 import { kd, nameColor, pct, playerHref, relative, signed } from "@/lib/format";
-import { ROLE_COLOR, ROLE_INFO } from "@/lib/roles";
+import { profileMedia } from "@/lib/profileMedia";
 import { ELO_CONFIG } from "@/lib/config";
 import type { Relation } from "@/lib/types";
 
@@ -105,23 +105,23 @@ export default async function PlayerPage({
     </div>
   );
 
+  const media = profileMedia(name);
   const byGames = (o: Record<string, Relation>) => Object.values(o).sort((a, b) => b.games - a.games);
 
   return (
     <>
       <DemoBanner demo={ds.demo} />
-      <section className="page-hero profile-hero">
+      <section className={`page-hero profile-hero${media.banner ? " has-banner" : ""}`} style={media.banner ? ({ ["--banner" as string]: `url(${media.banner})` } as React.CSSProperties) : undefined}>
         <div className="hero-top">
           <div className="hero-profile">
             <Avatar name={name} size={84} />
             <div>
-              <p className="kicker">{ds.season ? ds.season.name : "Allzeit"} · Spielerprofil</p>
-              <h1>{name}</h1>
+              <h1 className={media.banner ? "sr-only" : undefined}>{name}</h1>
               <div className="chips-row">
                 <RoleBadge role={role} />
                 {rank > 0 && (
                   <span className="chip">
-                    #{rank} von {ranked.length}
+                    #{rank} in der Rangliste
                   </span>
                 )}
                 {p.lastPlayed && <span className="chip">zuletzt {relative(p.lastPlayed)}</span>}
@@ -146,17 +146,6 @@ export default async function PlayerPage({
           </div>
         </div>
 
-        <div className="rank-progress">
-          {role ? (
-            <>
-              <b style={{ color: ROLE_COLOR[role] }}>{role}</b> <span className="muted">– {ROLE_INFO[role]}</span>
-            </>
-          ) : (
-            <span className="muted">
-              Eine Rolle (Spielstil) gibt es ab 5 Matches mit Xero-Details – bisher {roleInfo?.games ?? 0}.
-            </span>
-          )}
-        </div>
       </section>
 
       <div className="grid stats8">

@@ -69,9 +69,9 @@ function LoadoutCard({ name }: { name: string }) {
   );
 }
 
-export function PlayerLink({ name, q, avatar = true, loadout = true, fire = false }: { name: string; q?: string; avatar?: boolean; loadout?: boolean; fire?: boolean }) {
+export function PlayerLink({ name, q, avatar = true, loadout = true, fire = false, up = false }: { name: string; q?: string; avatar?: boolean; loadout?: boolean; fire?: boolean; up?: boolean }) {
   return (
-    <span className="player-hover">
+    <span className={`player-hover${up ? " up" : ""}`}>
       <Link href={playerHref(name, q)} className="player-cell">
         {avatar && (fire ? (
           <span className="avatar-fire" title="Gerade heiß">

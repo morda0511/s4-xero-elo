@@ -269,7 +269,7 @@ export default async function Leaderboard({
                     <tr key={p.name}>
                       <td className={`rank ${r && r <= 3 ? `r${r}` : ""}`}>{sort === "elo" ? (r ?? "–") : i + 1}</td>
                       <td>
-                        <PlayerLink name={p.name} q={q} fire={p === hotPlayer && !podium.includes(p)} />
+                        <PlayerLink name={p.name} q={q} fire={p === hotPlayer && !podium.includes(p)} up />
                       </td>
                       <td className="num elo">{p.elo}</td>
                       <td className="num delta">
