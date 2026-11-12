@@ -949,3 +949,48 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   .home-left table th:nth-child(4), .home-left table td:nth-child(4) { width: 18%; text-align: center; }
   .home-left table th:nth-child(2), .home-left table td:nth-child(2) { text-align: left; }
 }
+
+/* Matches-Seite auf dem Handy: ein Team links, eins rechts, Spielstand in der Mitte */
+@media (max-width: 760px) {
+  .match-grid .match-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; padding: 12px 10px; align-items: center; }
+  .match-grid .match-row .side { font-size: 13px; }
+  .match-grid .match-row .side.right { align-items: flex-end; text-align: right; }
+  .match-grid .match-row .side.right a { justify-content: flex-end; }
+  .match-grid .match-row .side a { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; row-gap: 2px; }
+  .match-grid .match-row .side.right a { flex-direction: row; }
+  .match-grid .match-row .side a .mvp-tag, .match-grid .match-row .side a .td-tag { font-size: 8px; padding: 0 3px; line-height: 13px; margin: 0; }
+  .match-grid .match-row .mini-delta { font-size: 10px; margin: 0; }
+  .match-grid .score { text-align: center; min-width: 52px; font-size: 18px; }
+  .match-grid .score small { font-size: 9px; letter-spacing: 0.04em; line-height: 1.25; }
+}
+
+/* Handy: Zeilen mit MVP/TD-Kästchen bleiben einzeilig – die Schrift wird bei Platzmangel kleiner */
+@media (max-width: 760px) {
+  .match-grid .match-row .side, .home-right .match-row .side { container-type: inline-size; }
+  .match-grid .match-row .side a:has(.mvp-tag, .td-tag), .home-right .match-row .side a:has(.mvp-tag, .td-tag) {
+    flex-wrap: nowrap; white-space: nowrap; font-size: clamp(9px, 8.4cqw, 13px); column-gap: 3px;
+  }
+  .match-grid .match-row .side a:has(.mvp-tag, .td-tag) .mini-delta { font-size: 0.8em; }
+}
+
+/* Handy: alle Namen gleich klein, damit auch bei MVP + TD alles in eine Zeile passt */
+@media (max-width: 760px) {
+  .match-grid .match-row, .home-right .match-row { padding-left: 8px; padding-right: 8px; gap: 4px; }
+  .match-grid .match-row .side a, .home-right .match-row .side a,
+  .match-grid .match-row .side a:has(.mvp-tag, .td-tag), .home-right .match-row .side a:has(.mvp-tag, .td-tag) {
+    font-size: 10px; flex-wrap: nowrap; white-space: nowrap; column-gap: 2px;
+  }
+  .match-grid .match-row .side a .mvp-tag, .match-grid .match-row .side a .td-tag,
+  .home-right .match-row .side a .mvp-tag, .home-right .match-row .side a .td-tag { font-size: 7px; padding: 0 2px; line-height: 12px; }
+  .match-grid .match-row .side a .mini-delta { font-size: 8.5px; }
+  .match-grid .score, .home-right .score { min-width: 44px; }
+  .match-grid .score small, .home-right .score small { max-width: 56px; margin-inline: auto; }
+}
+
+/* Ergebnis auf einen Blick: Gewinner-Seite grüner Verlauf, Verlierer-Seite roter Verlauf */
+.match-row { isolation: isolate; --win: oklch(0.78 0.17 155 / 24%); --lose: oklch(0.66 0.22 20 / 24%); }
+.match-row.win-a::before, .match-row.win-b::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.match-row.win-a::before { background: linear-gradient(90deg, var(--win) 0%, transparent 42%, transparent 58%, var(--lose) 100%); }
+.match-row.win-b::before { background: linear-gradient(90deg, var(--lose) 0%, transparent 42%, transparent 58%, var(--win) 100%); }
+/* alle Namen gleich aussehen (Gewinner und Verlierer) */
+.match-row .side a, .match-row .side .won { color: var(--text); font-weight: 600; }

@@ -76,7 +76,7 @@ export function MatchRow({ m, focus, q, showDate = false, rich = false }: { m: P
       });
 
   return (
-    <div className={`match-row${upset ? " upset" : ""}`}>
+    <div className={`match-row${upset ? " upset" : ""}${m.winner === "A" ? " win-a" : m.winner === "B" ? " win-b" : ""}`}>
       {upset && <span className="upset-tag">⚡ Überraschung · {Math.round(winChance * 100)} % Chance</span>}
       <div className="side">{side("A")}</div>
       <Link href={`/match/${encodeURIComponent(m.id)}${q ? `?${q}` : ""}`} className="score">
