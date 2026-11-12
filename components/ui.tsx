@@ -1,3 +1,4 @@
+import { FireVideo } from "@/components/FireVideo";
 import Link from "next/link";
 import { nameColor, playerHref } from "@/lib/format";
 import { charactersOf, levelImage, levelOf, type LoadoutItem } from "@/lib/levels";
@@ -68,11 +69,18 @@ function LoadoutCard({ name }: { name: string }) {
   );
 }
 
-export function PlayerLink({ name, q, avatar = true, loadout = true }: { name: string; q?: string; avatar?: boolean; loadout?: boolean }) {
+export function PlayerLink({ name, q, avatar = true, loadout = true, fire = false }: { name: string; q?: string; avatar?: boolean; loadout?: boolean; fire?: boolean }) {
   return (
     <span className="player-hover">
       <Link href={playerHref(name, q)} className="player-cell">
-        {avatar && <Avatar name={name} />}
+        {avatar && (fire ? (
+          <span className="avatar-fire" title="Gerade heiß">
+            <FireVideo />
+            <Avatar name={name} />
+          </span>
+        ) : (
+          <Avatar name={name} />
+        ))}
         <span>{name}</span>
       </Link>
       {loadout && <LoadoutCard name={name} />}

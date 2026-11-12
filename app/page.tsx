@@ -78,7 +78,6 @@ export default async function Leaderboard({
   const podium = [...placed].sort((a, b) => b.elo - a.elo).slice(0, 5);
   // Anordnung: #4 #2 #1 #3 #5 (Platz 1 in der Mitte, etwas höher)
   const podiumOrder = [3, 1, 0, 2, 4].map((i) => podium[i]).filter(Boolean);
-  const hotOthers = placed.filter((p) => !podium.includes(p) && hotInfo(p)).sort((a, b) => b.elo - a.elo);
 
   const sortLink = (key: SortKey, label: string, cls = "num") => (
     <th className={cls}>
@@ -156,18 +155,6 @@ export default async function Leaderboard({
           </div>
         )}
 
-        {hotOthers.map((p) => (
-          <div key={p.name} className="hot-band">
-            <FireVideo />
-            <span className="tag">
-              <FlameIcon size={16} /> Gerade heiß
-            </span>
-            <b>
-              <Link href={`/player/${encodeURIComponent(p.name)}?${q}`}>{p.name}</Link>
-            </b>
-            <span className="gain">{hotInfo(p)}</span>
-          </div>
-        ))}
       </section>
 
       {unlocks.length > 0 && (
@@ -282,7 +269,7 @@ export default async function Leaderboard({
                     <tr key={p.name}>
                       <td className={`rank ${r && r <= 3 ? `r${r}` : ""}`}>{sort === "elo" ? (r ?? "–") : i + 1}</td>
                       <td>
-                        <PlayerLink name={p.name} q={q} />
+                        <PlayerLink name={p.name} q={q} fire={p === hotPlayer && !podium.includes(p)} />
                       </td>
                       <td className="num elo">{p.elo}</td>
                       <td className="num delta">

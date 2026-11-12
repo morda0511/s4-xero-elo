@@ -11,6 +11,7 @@ const LINKS = [
   ["/trophies", "Trophäen"],
   ["/h2h", "Head-to-Head"],
   ["/balancer", "Team-Balancer"],
+  ["/tournament", "2v2-Turnier"],
   ["/seasons", "Saisons"],
 ] as const;
 
