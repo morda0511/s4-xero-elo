@@ -94,8 +94,17 @@ export default async function Duos({ searchParams }: { searchParams: Promise<{ s
 
       <div className="section card tight">
         {rows.length ? (
-          <div className="table-wrap">
-            <table>
+          <>
+          <div className="duo-sort">
+            <span className="muted">Sortieren:</span>
+            {([["winrate", "Winrate"], ["games", "Matches"], ["diff", "Ø Diff"]] as const).map(([k, l]) => (
+              <Link key={k} href={href(cfg.size, k)} scroll={false} className={sort === k ? "on" : undefined}>
+                {l}
+              </Link>
+            ))}
+          </div>
+          <div className="table-wrap duo-wrap">
+            <table className="duo-table">
               <thead>
                 <tr>
                   <th className="rank">#</th>
@@ -109,18 +118,18 @@ export default async function Duos({ searchParams }: { searchParams: Promise<{ s
               </thead>
               <tbody>
                 {rows.map((c, i) => (
-                  <tr key={c.key}>
+                  <tr key={c.key} className={i === 0 ? "duo-best" : undefined}>
                     <td className="rank">{i + 1}</td>
                     <td>{names(c)}</td>
-                    <td className="num">{c.games}</td>
-                    <td className="num">
+                    <td className="num" data-label="Matches">{c.games}</td>
+                    <td className="num" data-label="S–N">
                       <span className="pos">{c.wins}</span>–<span className="neg">{c.losses}</span>
                     </td>
-                    <td className="num elo">{pct(rate(c))}</td>
+                    <td className="num elo" data-label="Winrate">{pct(rate(c))}</td>
                     <td className="hide-sm">
                       <WinBar value={rate(c)} />
                     </td>
-                    <td className={`num delta ${avgDiff(c) > 0 ? "pos" : avgDiff(c) < 0 ? "neg" : "muted"}`}>
+                    <td data-label="Ø Diff" className={`num delta ${avgDiff(c) > 0 ? "pos" : avgDiff(c) < 0 ? "neg" : "muted"}`}>
                       {avgDiff(c) > 0 ? "+" : ""}
                       {avgDiff(c).toFixed(1)}
                     </td>
@@ -129,6 +138,7 @@ export default async function Duos({ searchParams }: { searchParams: Promise<{ s
               </tbody>
             </table>
           </div>
+          </>
         ) : (
           <p className="muted" style={{ padding: 16, margin: 0 }}>
             Noch keine {cfg.label} mit mindestens {cfg.min} gemeinsamen Matches in diesem Zeitraum.

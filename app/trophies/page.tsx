@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CategorySelect } from "@/components/CategorySelect";
 import { DemoBanner, PlayerLink } from "@/components/ui";
 import { buildAchievements, CATEGORIES, TIER_COLOR, TIER_NAME, TIER_POINTS, type Achievement, type Category } from "@/lib/achievements";
 import { ALL_TIME, getDataset } from "@/lib/data";
@@ -116,7 +117,8 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
       <section className="section">
         <div className="section-head">
           <h2>Auszeichnungen</h2>
-          <div className="seg">
+          <CategorySelect value={cat ?? ""} options={CATEGORIES} base="/trophies" />
+          <div className="seg cat-seg">
             <Link href="/trophies" className={!cat ? "on" : undefined} scroll={false}>
               Alle
             </Link>

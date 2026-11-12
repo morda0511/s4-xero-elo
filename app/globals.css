@@ -858,3 +858,72 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   .podium .pod-name .level-logo, .podium .pod-name .avatar { width: 26px; height: 26px; }
   .podium .pod-elo .elo { font-size: 18px; }
 }
+
+/* Themenfilter: am PC Knopfreihe, auf dem Handy Dropdown */
+.cat-select { display: none; }
+@media (max-width: 640px) {
+  .cat-seg { display: none; }
+  .cat-select { display: block; min-width: 170px; }
+}
+@media (max-width: 640px) {
+  .section-head { flex-wrap: wrap; gap: 10px 12px; }
+  .section-head .cat-select { flex: 1 1 100%; min-width: 0; width: 100%; }
+}
+
+/* Saisons auf dem Handy */
+@media (max-width: 640px) {
+  .rec-table { table-layout: auto; width: 100%; }
+  .rec-table td { white-space: normal; padding: 10px 8px; font-size: 14px; }
+  .rec-table td:first-child { padding-left: 14px; }
+  .rec-table td:last-child { white-space: nowrap; padding-right: 14px; }
+  .season-podium { gap: 8px; align-items: stretch; }
+  .season-podium .card.p1 { order: -1; padding-top: 12px; }
+  .season-podium .card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; align-items: center; text-align: left; padding: 12px 14px; }
+  .season-podium .card > div:nth-child(1) { grid-column: 1; grid-row: 1 / span 3; font-size: 26px; }
+  .season-podium .card > div:nth-child(2) { grid-column: 2; grid-row: 1; margin: 0; }
+  .season-podium .card > div:nth-child(3) { grid-column: 3; grid-row: 1 / span 3; font-size: 20px; }
+  .season-podium .card > div:nth-child(4) { grid-column: 2; grid-row: 2; margin-top: 4px; }
+  .season-podium .card > div:nth-child(5) { grid-column: 2; grid-row: 3; }
+}
+.match-row { min-width: 0; }
+.match-more { min-width: 0; max-width: 100%; overflow-x: auto; }
+@media (max-width: 640px) {
+  .match-more th, .match-more td { padding: 4px 4px; font-size: 13px; }
+  .match-more td:first-child { overflow-wrap: anywhere; }
+}
+
+/* Duos & Teams: auf dem Handy Karten – Spieler nebeneinander, Daten darunter */
+.duo-sort { display: none; }
+@media (max-width: 640px) {
+  .duo-sort { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 14px 4px; font-size: 14px; }
+  .duo-sort a { padding: 5px 10px; border: 1px solid var(--line-strong); color: var(--muted); font-weight: 700; }
+  .duo-sort a.on { color: var(--accent); border-color: var(--accent); background: oklch(0.82 0.15 200 / 12%); }
+  .duo-wrap { overflow: visible; }
+  .duo-table, .duo-table tbody { display: block; width: 100%; }
+  .duo-table thead { display: none; }
+  .duo-table tr { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); column-gap: 8px; row-gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .duo-table td { display: block; padding: 0; border: 0; white-space: normal; }
+  .duo-table td.rank { grid-column: 1; grid-row: 1; align-self: start; font-size: 22px; min-width: 24px; }
+  .duo-table td:nth-child(2) { grid-column: 2 / -1; grid-row: 1; min-width: 0; }
+  .duo-table .combo-names { flex-wrap: wrap; gap: 6px 10px; }
+  .duo-table .combo-names > span { gap: 6px; }
+  .duo-table .player-cell { font-size: 16px; gap: 6px; }
+  .duo-table .player-cell .level-logo, .duo-table .player-cell .avatar { width: 26px; height: 26px; }
+  .duo-table td[data-label] { grid-row: 2; text-align: center; font-size: 15px; }
+  .duo-table td[data-label]:nth-child(3) { grid-column: 2; }
+  .duo-table td[data-label]:nth-child(4) { grid-column: 3; }
+  .duo-table td[data-label]:nth-child(5) { grid-column: 4; }
+  .duo-table td[data-label]:nth-child(7) { grid-column: 5; }
+  .duo-table td[data-label]::before { content: attr(data-label); display: block; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+  .duo-table td.hide-sm { display: none; }
+}
+@media (max-width: 640px) {
+  .duo-table td:nth-child(2) { text-align: center; }
+  .duo-table .combo-names { display: flex; justify-content: center; width: 100%; }
+}
+
+/* Bestes Duo/Team: goldener Glanz, der über die Zeile streicht */
+.duo-table tr.duo-best { background-color: oklch(0.8 0.15 90 / 9%); background-image: linear-gradient(105deg, transparent 38%, rgba(255, 236, 160, 0.22) 47%, rgba(255, 244, 200, 0.42) 50%, rgba(255, 236, 160, 0.22) 53%, transparent 62%); background-size: 280% 100%; background-position: 130% 0; background-repeat: no-repeat; box-shadow: inset 3px 0 0 #f5c542, 0 0 24px -8px rgba(245, 197, 66, 0.5); animation: duoShine 4.2s ease-in-out infinite; }
+.duo-table tr.duo-best td.rank { color: #f5c542; text-shadow: 0 0 12px rgba(245, 197, 66, 0.7); }
+@keyframes duoShine { 0% { background-position: 130% 0; } 55%, 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .duo-table tr.duo-best { animation: none; } }

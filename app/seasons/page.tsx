@@ -36,7 +36,7 @@ export default async function Seasons() {
 
       <div className="card tight">
         <h2 style={{ padding: "16px 16px 0" }}>Allzeit-Rekorde</h2>
-        <table>
+        <table className="rec-table">
           <tbody>
             {records.map((r) => (
               <tr key={r.label}>
