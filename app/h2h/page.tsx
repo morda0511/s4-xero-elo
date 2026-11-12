@@ -105,7 +105,7 @@ export default async function H2H({ searchParams }: { searchParams: Promise<{ a?
       </div>
 
       <div className="section card tight">
-        <table>
+        <table className="h2h-table">
           <thead>
             <tr>
               <th className="num team-a">{A.name}</th>
@@ -157,7 +157,7 @@ export default async function H2H({ searchParams }: { searchParams: Promise<{ a?
         />
       </div>
 
-      <div className="section card tight">
+      <div className="section card tight h2h-list">
         <h2 style={{ padding: "16px 16px 4px" }}>Direkte Duelle</h2>
         {against.length ? (
           [...against].reverse().map((m) => <MatchRow key={m.id} m={m} focus={A.name} q={q} />)

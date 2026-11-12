@@ -994,3 +994,38 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 .match-row.win-b::before { background: linear-gradient(90deg, var(--lose) 0%, transparent 42%, transparent 58%, var(--win) 100%); }
 /* alle Namen gleich aussehen (Gewinner und Verlierer) */
 .match-row .side a, .match-row .side .won { color: var(--text); font-weight: 600; }
+
+/* Überraschungs-Label: als eigener Streifen ganz oben in der Kachel, überdeckt keine Namen */
+.match-grid .match-row.upset, .home-right .match-row.upset { padding-top: 32px; }
+.upset-tag { left: 0; right: 0; transform: none; text-align: center; line-height: 20px; padding: 0 8px; font-size: 10px; }
+@media (max-width: 640px) {
+  .collector th:nth-child(8), .collector td:nth-child(8) { padding-right: 16px; }
+  .collector th:first-child, .collector td:first-child { padding-left: 14px; }
+}
+
+/* Head-to-Head: drei gleichmäßige Spalten, alles mittig (nichts rutscht mehr aus dem Rahmen) */
+.h2h-table { table-layout: fixed; width: 100%; }
+.h2h-table th, .h2h-table td { text-align: center; padding-left: 6px; padding-right: 6px; }
+.h2h-table th:nth-child(1), .h2h-table td:nth-child(1), .h2h-table th:nth-child(3), .h2h-table td:nth-child(3) { width: 36%; }
+.h2h-table th:nth-child(2), .h2h-table td:nth-child(2) { width: 28%; }
+.h2h-table th { overflow-wrap: anywhere; line-height: 1.2; }
+.h2h-table td:nth-child(2) { font-size: 14px; line-height: 1.2; }
+@media (max-width: 640px) {
+  .h2h-table th { font-size: 11px; letter-spacing: 0.04em; }
+  .h2h-table td:nth-child(2) { font-size: 12px; }
+}
+
+/* Direkte Duelle (Head-to-Head) auf dem Handy: ein Team links, eins rechts */
+@media (max-width: 760px) {
+  .h2h-list .match-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; padding: 10px 8px; align-items: center; }
+  .h2h-list .match-row .side { font-size: 13px; container-type: inline-size; }
+  .h2h-list .match-row .side.right { align-items: flex-end; text-align: right; }
+  .h2h-list .match-row .side a { display: flex; flex-wrap: nowrap; white-space: nowrap; align-items: center; column-gap: 2px; font-size: 10px; }
+  .h2h-list .match-row .side.right a { justify-content: flex-end; }
+  .h2h-list .match-row .side a .mvp-tag, .h2h-list .match-row .side a .td-tag { font-size: 7px; padding: 0 2px; line-height: 12px; margin: 0; }
+  .h2h-list .score { text-align: center; min-width: 44px; font-size: 18px; }
+  .h2h-list .score small { font-size: 9px; letter-spacing: 0.04em; line-height: 1.25; max-width: 56px; margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  .h2h-table .tier { font-size: 10px; letter-spacing: 0.02em; padding: 3px 6px; gap: 4px; max-width: 100%; }
+}
