@@ -338,6 +338,13 @@ tr.best-row td { background: oklch(0.85 0.16 85 / 6%); }
 .unlock-label { flex: none; font-family: var(--font-display); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; color: var(--gold); }
 .unlock-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line-strong); background: oklch(0.2 0.045 268 / 70%); font-size: 15px; white-space: nowrap; }
 .unlock-chip b { font-weight: 700; }
+.unlock-chip { align-items: stretch; gap: 12px; padding: 10px 14px; min-width: 250px; }
+.uc-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; font-size: 24px; border: 1px solid; background: oklch(0.12 0.03 270 / 70%); }
+.uc-body { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+.uc-top { display: flex; gap: 8px; align-items: baseline; }
+.uc-tier { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+.uc-name { font-size: 16px; }
+.uc-desc { font-size: 13px; color: var(--muted); }
 
 /* Trophäenschrank: Karten, Rekord-Liste */
 .trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }

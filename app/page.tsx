@@ -179,8 +179,15 @@ export default async function Leaderboard({
                 <div key={copy} className="unlock-set" aria-hidden={copy === 1 ? true : undefined}>
                   {unlocks.map((u) => (
                     <Link key={u.name + u.id} href={`/player/${encodeURIComponent(u.name)}?${q}`} className="unlock-chip" tabIndex={copy === 1 ? -1 : undefined}>
-                      <span className="medal" style={{ background: TIER_COLOR[u.tier] }} />
-                      <b>{u.name}</b> {u.icon} {u.achName} <span style={{ color: TIER_COLOR[u.tier] }}>{TIER_NAME[u.tier]}</span>
+                      <span className="uc-icon" style={{ color: TIER_COLOR[u.tier], borderColor: TIER_COLOR[u.tier] }}>{u.icon}</span>
+                      <span className="uc-body">
+                        <span className="uc-top">
+                          <b>{u.name}</b>
+                          <span className="uc-tier" style={{ color: TIER_COLOR[u.tier] }}>{TIER_NAME[u.tier]}</span>
+                        </span>
+                        <span className="uc-name">{u.achName}</span>
+                        <span className="uc-desc">{u.value} {u.desc}</span>
+                      </span>
                     </Link>
                   ))}
                 </div>
