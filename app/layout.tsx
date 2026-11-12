@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Orbitron, Rajdhani } from "next/font/google";
 import Link from "next/link";
 import { NavLinks } from "@/components/NavLinks";
+import { RegisterSW } from "@/components/RegisterSW";
 import "./globals.css";
 
 const orbitron = Orbitron({ subsets: ["latin"], weight: ["500", "700", "900"], variable: "--font-orbitron", display: "swap" });
@@ -17,14 +18,18 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image", images: ["/og.jpg"] },
+  applicationName: "Xero Academia",
+  appleWebApp: { capable: true, title: "Xero Academia", statusBarStyle: "black-translucent" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
-export const viewport: Viewport = { themeColor: "#0b0d1c", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0b0d1c", colorScheme: "dark", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="de" className={`${orbitron.variable} ${rajdhani.variable}`}>
       <body>
+        <RegisterSW />
         <nav className="nav">
           <div className="container nav-inner">
             <Link href="/" className="brand">

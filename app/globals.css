@@ -836,3 +836,8 @@ tr.tn-qual td { background: oklch(0.8 0.15 90 / 8%); }
   .collector td.num, .collector th.num { font-size: 12px; }
   .collector th.num { font-size: 9px; }
 }
+
+/* Als App (Startbildschirm): Platz für Statusleiste/Notch oben und unten */
+.nav { padding-top: env(safe-area-inset-top); }
+.container { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+body { padding-bottom: env(safe-area-inset-bottom); }
