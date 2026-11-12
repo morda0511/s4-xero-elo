@@ -1029,3 +1029,15 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 @media (max-width: 640px) {
   .h2h-table .tier { font-size: 10px; letter-spacing: 0.02em; padding: 3px 6px; gap: 4px; max-width: 100%; }
 }
+
+/* Früh aus dem Match geflogen: rotes X */
+.left-tag { display: inline-block; margin-left: 6px; padding: 0 5px; font-family: var(--font-display); font-size: 10px; font-weight: 900; line-height: 16px; color: #fff; background: linear-gradient(180deg, #ff6b81, #d6293f); border: 1px solid #ff5d73; box-shadow: 0 0 8px rgba(255, 93, 115, 0.5); vertical-align: middle; }
+.left-tag.mvp-before { margin-left: 0; margin-right: 6px; }
+@media (max-width: 760px) {
+  .match-grid .match-row .side a .left-tag, .home-right .match-row .side a .left-tag, .h2h-list .match-row .side a .left-tag { font-size: 7px; padding: 0 3px; line-height: 12px; margin: 0; }
+}
+@media (max-width: 640px) {
+  .match-table td:first-child { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .match-table td:first-child .mvp-tag, .match-table td:first-child .td-tag, .match-table td:first-child .left-tag { margin-left: 0; margin-top: 3px; margin-right: 4px; }
+  .match-table th:first-child, .match-table td:first-child { width: 36%; }
+}

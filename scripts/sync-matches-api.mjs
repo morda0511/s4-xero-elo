@@ -34,6 +34,11 @@ async function api(path) {
   throw new Error(`Zu viele Versuche: ${path}`);
 }
 
+// Wer früh aus einem Match fliegt, fehlt in der Spielerliste des Matches, steht aber in seiner eigenen Match-Liste.
+// Deshalb: Crew-Mitglieder, deren Liste das Match enthält, die aber nicht in den Match-Spielern stehen = Ragequit.
+const listedBy = new Map(); // uid -> Namen der Crew-Spieler, in deren Liste das Match steht
+const leaversOf = (uid, names) => [...(listedBy.get(uid) ?? [])].filter((n) => !names.includes(n));
+
 const toMatch = (m) => ({
   id: m.uid, source: "xero", map: m.map?.name ?? null, durationSec: m.playtime,
   score: [m.score?.alpha ?? 0, m.score?.beta ?? 0],
@@ -48,6 +53,7 @@ const toMatch = (m) => ({
       defense: s.defense, defenseAssists: s.defenseAssist, apiAssists: s.assists, tags: p.tags ?? [],
     };
   }),
+  ...(leaversOf(m.uid, m.players.map((p) => canon(p.name))).length ? { leavers: leaversOf(m.uid, m.players.map((p) => canon(p.name))) } : {}),
 });
 
 const data = JSON.parse(readFileSync(FILE, "utf8"));
@@ -58,6 +64,7 @@ const chains = []; // pro Spieler: Gruppen-Match-IDs, älteste zuerst
 const tail = []; // IDs, die in einer Liste NACH einem bekannten Match stehen (= älter als Bekanntes)
 for (const name of CREW) {
   const { matches } = await api(`/api/match/player/${encodeURIComponent(name)}?players=1&limit=25`);
+  for (const m of matches) { if (!listedBy.has(m.uid)) listedBy.set(m.uid, new Set()); listedBy.get(m.uid).add(canon(name)); }
   const group = matches.filter((m) => m.mode?.name === "Touchdown" && (m.players?.length ?? 0) >= 2 && m.players.every((p) => crewSet.has(canon(p.name).toLowerCase())));
   let seenKnown = false;
   for (const m of group) {
@@ -110,9 +117,20 @@ const berlin = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berli
 const date = berlin(new Date(Date.now() - 20 * 60 * 1000));
 const added = order.map((u) => ({ ...toMatch(fetched.get(u)), date, seenAt: new Date().toISOString() }));
 
+// Bereits gespeicherte Matches nachtragen, bei denen jemand früh raus ist (nur wenn noch nicht eingetragen)
+const backfill = [];
+for (const m of data.matches) {
+  if (m.leavers || !listedBy.has(m.id)) continue;
+  const names = m.players.map((p) => canon(p.name));
+  const lv = leaversOf(m.id, names).filter((n) => crewSet.has(n.toLowerCase()));
+  if (lv.length) backfill.push({ m, lv });
+}
+for (const b of backfill) console.log(`  Ragequit nachgetragen: ${b.m.id} ${b.m.date} ${b.m.score.join(":")}  ->  ${b.lv.join(", ")}`);
+
 console.log(`Neue Crew-Matches: ${added.length}${gaps.length ? `  (+${gaps.length} ältere Lücken-Matches übersprungen: ${gaps.join(", ")})` : ""}`);
 for (const m of added) console.log(`  ${m.id} ${m.score.join(":")} ${m.players.length} Spieler  ${m.players.map((p) => `${p.name} ${p.kills}/${p.deaths}`).join(", ")}`);
-if (!added.length || DRY) process.exit(0);
+if (DRY || (!added.length && !backfill.length)) process.exit(0);
+for (const b of backfill) b.m.leavers = b.lv;
 
 // Sicherheitsprüfung vor dem Speichern: nur plausible, noch nicht vorhandene Matches
 const ok = added.filter((m) => {

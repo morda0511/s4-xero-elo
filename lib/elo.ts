@@ -61,6 +61,7 @@ export function processMatches(input: Match[], cfg = ELO_CONFIG, warmup: Match[]
     return p;
   };
   const out: ProcessedMatch[] = [];
+  const leftGames = new Map<string, number>(); // Matches, die früh verlassen wurden: zählen nicht in den Punkte-Schnitt
 
   for (const m of matches) {
     const teamA = m.players.filter((p) => p.team === "A");
@@ -91,6 +92,7 @@ export function processMatches(input: Match[], cfg = ELO_CONFIG, warmup: Match[]
       // Basis-Stats
       const res: "W" | "L" | "D" = actual === 1 ? "W" : actual === 0 ? "L" : "D";
       st.games++;
+      if (mp.left) leftGames.set(mp.name, (leftGames.get(mp.name) ?? 0) + 1);
       if (res === "W") st.wins++;
       else if (res === "L") st.losses++;
       else st.draws++;
@@ -132,7 +134,8 @@ export function processMatches(input: Match[], cfg = ELO_CONFIG, warmup: Match[]
 
   for (const p of players.values()) {
     p.winrate = p.games ? p.wins / p.games : 0;
-    p.avgScore = p.games ? p.totalScore / p.games : 0;
+    const scored = p.games - (leftGames.get(p.name) ?? 0);
+    p.avgScore = scored > 0 ? p.totalScore / scored : 0;
     p.kd = p.deaths > 0 ? p.kills / p.deaths : p.kills > 0 ? p.kills : null;
   }
   return { players, matches: out };

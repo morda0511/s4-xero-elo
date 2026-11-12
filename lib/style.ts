@@ -21,9 +21,10 @@ export function styleStats(matches: Match[]): Map<string, StyleStats> {
   >();
 
   for (const m of matches) {
-    if (!m.players.every((p) => p.damage != null && p.playtime != null && p.touchdowns != null)) continue;
-    for (const p of m.players) {
-      const mates = m.players.filter((x) => x.team === p.team);
+    const active = m.players.filter((p) => !p.left);
+    if (!active.every((p) => p.damage != null && p.playtime != null && p.touchdowns != null)) continue;
+    for (const p of active) {
+      const mates = active.filter((x) => x.team === p.team);
       let a = acc.get(p.name);
       if (!a) acc.set(p.name, (a = { games: 0, td: 0, tdTeam: 0, dmg: 0, dmgTeam: 0, minutes: 0, score: 0, kills: 0, deaths: 0 }));
       a.games++;

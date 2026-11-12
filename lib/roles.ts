@@ -61,9 +61,10 @@ export function roleStats(matches: Match[]): Map<string, RoleStats> {
   const totals = new Map<string, { games: number; own: Record<Metric, number>; team: Record<Metric, number> }>();
 
   for (const match of matches) {
-    if (!match.players.every((p) => p.kills != null && p.offense != null)) continue;
-    for (const line of match.players) {
-      const mates = match.players.filter((p) => p.team === line.team);
+    const active = match.players.filter((p) => !p.left); // wer früh gegangen ist, hat keine Werte
+    if (!active.every((p) => p.kills != null && p.offense != null)) continue;
+    for (const line of active) {
+      const mates = active.filter((p) => p.team === line.team);
       let t = totals.get(line.name);
       if (!t) totals.set(line.name, (t = { games: 0, own: zero(), team: zero() }));
       t.games++;

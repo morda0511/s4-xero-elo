@@ -41,11 +41,13 @@ export function MatchRow({ m, focus, q, showDate = false, rich = false }: { m: P
           style={p.name === focus ? { color: "var(--accent)", fontWeight: 800 } : undefined}
         >
           {team === "A" && delta(p.name, true)}
+          {team === "B" && p.left && <span className="left-tag mvp-before" title="Früh raus">RAGEQUIT</span>}
           {team === "B" && td(p) && <span className="td-tag mvp-before">TD</span>}
           {team === "B" && mvp(p) && <span className="mvp-tag mvp-before">MVP</span>}
           {p.name}
           {team === "A" && mvp(p) && <span className="mvp-tag">MVP</span>}
           {team === "A" && td(p) && <span className="td-tag">TD</span>}
+          {team === "A" && p.left && <span className="left-tag" title="Früh raus">RAGEQUIT</span>}
           {team === "B" && delta(p.name, false)}
         </Link>
       ));
@@ -63,8 +65,9 @@ export function MatchRow({ m, focus, q, showDate = false, rich = false }: { m: P
               <Link href={playerHref(p.name, q)}>{p.name}</Link>
               {mvp(p) && <span className="mvp-tag">MVP</span>}
               {td(p) && <span className="td-tag">TD</span>}
+              {p.left && <span className="left-tag" title="Früh raus">RAGEQUIT</span>}
             </td>
-            <td className="num">{p.score}</td>
+            <td className="num">{p.left ? "–" : p.score}</td>
             <td className="num">
               {num(p.kills)}/{num(p.deaths)}
             </td>

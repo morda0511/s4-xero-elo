@@ -10,6 +10,7 @@ import type { Match, Season } from "../types";
 interface RawPlayer {
   name: string; team: 0 | 1; playtime: number | null; goals: number; assists: number; damage: number; score: number;
   kills?: number; deaths?: number; killAssists?: number; rebounds?: number; offense?: number; defense?: number;
+  left?: boolean;
 }
 interface RawMatch {
   id: string; source: string; date: string; map: string | null; durationSec: number | null;
@@ -19,13 +20,15 @@ interface RawMatch {
 const ALIASES: Record<string, string> = { Nebus: "Nebus.", Darkstar: "-Darkstar", BicKD4ckEnergy: "BickD4ckEnergy" };
 const canon = (n: string) => ALIASES[n] ?? n;
 
-type StoredMatch = RawMatch & { excludedManually?: boolean; benchedManually?: string[]; winner?: 0 | 1 | null };
+type StoredMatch = RawMatch & { excludedManually?: boolean; benchedManually?: string[]; leavers?: string[]; winner?: 0 | 1 | null };
 
 /**
  * Welche Matches zählen – genau wie auf der alten Seite:
  * - von Hand ausgenommene Matches zählen nicht,
  * - Spieler mit weniger als 50 % der Spielzeit (und von Hand ausgewechselte) werden nicht gewertet,
  * - danach müssen die Teams gleich groß sein (mindestens 2v2) und es muss einen Sieger geben.
+ * - Ausnahme: Spieler, die ein Match früh verlassen haben, fehlen bei Xero komplett. Sie werden in `leavers` eingetragen und
+ *   hier wieder ins kleinere Team gesetzt (Markierung `left`): das Match zählt, er bekommt die Niederlage/den Sieg, aber keine Leistungswerte.
  */
 function classify(m: StoredMatch): { players: RawPlayer[]; winner: "A" | "B" } | null {
   if (m.excludedManually) return null;
@@ -33,6 +36,12 @@ function classify(m: StoredMatch): { players: RawPlayer[]; winner: "A" | "B" } |
   const short = (p: RawPlayer) =>
     Boolean(dur && p.playtime != null && p.playtime < dur * 0.5) || Boolean(m.benchedManually?.includes(p.name));
   const players = m.players.filter((p) => !short(p));
+  for (const name of m.leavers ?? []) {
+    if (players.some((p) => canon(p.name) === canon(name))) continue;
+    const a0 = players.filter((p) => p.team === 0).length;
+    const team: 0 | 1 = a0 <= players.length - a0 ? 0 : 1;
+    players.push({ name, team, playtime: null, goals: 0, assists: 0, damage: 0, score: 0, left: true });
+  }
   const a = players.filter((p) => p.team === 0).length;
   const b = players.length - a;
   if (a !== b || a < 2) return null;
@@ -55,7 +64,12 @@ export function staticMatches(): Match[] {
       scoreA: m.score[0],
       scoreB: m.score[1],
       winner: c.winner,
-      players: c.players.map((p) => ({
+      players: c.players.map((p) => p.left ? ({
+        name: canon(p.name),
+        team: p.team === 0 ? ("A" as const) : ("B" as const),
+        score: 0,
+        left: true,
+      }) : ({
         name: canon(p.name),
         team: p.team === 0 ? ("A" as const) : ("B" as const),
         score: p.score ?? 0,

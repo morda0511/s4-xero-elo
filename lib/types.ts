@@ -15,6 +15,8 @@ export interface MatchPlayer {
   offense?: number | null;
   defense?: number | null;
   playtime?: number | null; // Sekunden
+  /** Hat das Match früh verlassen (bei Xero fehlt er in den Daten, wird von Hand ergänzt). Zählt als Spiel, aber ohne Leistungswerte. */
+  left?: boolean;
 }
 
 export interface Match {

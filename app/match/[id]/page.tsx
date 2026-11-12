@@ -59,9 +59,10 @@ export default async function MatchPage({
                     <td>
                       <PlayerLink name={p.name} q={q} />
                       {p.score === top && top > 0 && <span className="mvp-tag">MVP</span>}
+                      {p.left && <span className="left-tag" title="Früh aus dem Match geflogen">RAGEQUIT</span>}
                       {topTd > 0 && (p.touchdowns ?? 0) === topTd && <span className="td-tag">TD</span>}
                     </td>
-                    <td className="num">{p.score}</td>
+                    <td className="num">{p.left ? "–" : p.score}</td>
                     <td className="num">{p.kills ?? "–"}</td>
                     <td className="num">{p.deaths ?? "–"}</td>
                     <td className="num">{p.touchdowns ?? "–"}</td>
