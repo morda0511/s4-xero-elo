@@ -24,8 +24,9 @@ export default async function MatchPage({
   if (!m) notFound();
   const q = seasonQuery(ds);
   const top = Math.max(...m.players.map((p) => p.score));
+  const topTd = Math.max(0, ...m.players.map((p) => p.touchdowns ?? 0));
   const favA = m.winProbA >= 0.5;
-  const upset = m.winner && (m.winner === "A" ? m.winProbA : 1 - m.winProbA) < 0.3;
+  const upset = m.winner && (m.winner === "A" ? m.winProbA : 1 - m.winProbA) < 0.4;
 
   const team = (t: "A" | "B") => {
     const rows = m!.players.filter((p) => p.team === t).sort((a, b) => b.score - a.score);
@@ -38,7 +39,7 @@ export default async function MatchPage({
           <span className="muted">Ø {t === "A" ? m!.avgEloA : m!.avgEloB} ELO</span>
         </div>
         <div className="table-wrap">
-          <table>
+          <table className="match-table">
             <thead>
               <tr>
                 <th>Spieler</th>
@@ -57,7 +58,8 @@ export default async function MatchPage({
                   <tr key={p.name}>
                     <td>
                       <PlayerLink name={p.name} q={q} />
-                      {p.score === top && top > 0 && <span className="chip" style={{ marginLeft: 6 }}>MVP</span>}
+                      {p.score === top && top > 0 && <span className="mvp-tag">MVP</span>}
+                      {topTd > 0 && (p.touchdowns ?? 0) === topTd && <span className="td-tag">TD</span>}
                     </td>
                     <td className="num">{p.score}</td>
                     <td className="num">{p.kills ?? "–"}</td>

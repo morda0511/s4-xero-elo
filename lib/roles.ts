@@ -10,11 +10,11 @@ export type Role = "Runner" | "Verteidiger" | "Bodyguard" | "Fragger" | "Allroun
 export const ROLES: Role[] = ["Runner", "Verteidiger", "Bodyguard", "Fragger", "Allrounder"];
 
 export const ROLE_INFO: Record<Role, string> = {
-  Runner: "Holt den Fumbi und trägt ihn rein – überdurchschnittlich viele Rebounds und Touchdowns im Team.",
-  Verteidiger: "Stoppt gegnerische Angriffe – mehr Defense als der Teamschnitt.",
-  Bodyguard: "Kämpft den eigenen Fumbi-Träger frei – mehr Offense als der Teamschnitt.",
-  Fragger: "Jagt Kills – mehr Kills und Kill-Assists als der Teamschnitt, egal wo der Fumbi ist.",
-  Allrounder: "Keine Aufgabe sticht klar heraus – macht von allem etwas.",
+  Runner: "Trägt den Fumbi ins Ziel. Holt sich die Bälle zurück und macht die meisten Touchdowns im Team.",
+  Verteidiger: "Die Mauer vor dem eigenen Tor. Stoppt Angriffe, bevor sie gefährlich werden.",
+  Bodyguard: "Der Beschützer vom Fumbi-Träger. Räumt Gegner weg und macht den Weg frei.",
+  Fragger: "Geht auf Kills. Räumt Gegner ab und holt mehr Kills und Assists als der Rest vom Team.",
+  Allrounder: "Flexibel und vielseitig. Übernimmt je nach Situation jede Aufgabe im Team, ohne sich auf eine festzulegen.",
 };
 
 export const ROLE_COLOR: Record<Role, string> = {

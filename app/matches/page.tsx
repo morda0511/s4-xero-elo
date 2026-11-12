@@ -28,7 +28,7 @@ export default async function Matches({
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const shown = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
-  const upsets = ds.matches.filter((m) => m.winner && (m.winner === "A" ? m.winProbA : 1 - m.winProbA) < 0.3).length;
+  const upsets = ds.matches.filter((m) => m.winner && (m.winner === "A" ? m.winProbA : 1 - m.winProbA) < 0.4).length;
 
   const href = (p: number) => {
     const u = new URLSearchParams({ season: ds.season?.id ?? ALL_TIME });

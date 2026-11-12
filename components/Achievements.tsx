@@ -1,4 +1,11 @@
-import { CATEGORIES, TIER_COLOR, TIER_NAME, type Achievement } from "@/lib/achievements";
+import { CATEGORIES, TIER_COLOR, TIER_NAME, type Achievement, type Category } from "@/lib/achievements";
+
+/** Welche Kategorien in einer Reihe stehen. */
+const GROUPS: Category[][] = CATEGORIES.reduce<Category[][]>((g, c) => {
+  if (c === "Auftritte") g[g.length - 1].push(c);
+  else g.push([c]);
+  return g;
+}, []);
 
 function Card({ a }: { a: Achievement }) {
   const color = TIER_COLOR[a.tier];
@@ -46,22 +53,26 @@ export function Achievements({ items }: { items: Achievement[] }) {
           {" · Allzeit"}
         </span>
       </div>
-      {CATEGORIES.map((cat) => {
-        const list = items.filter((a) => a.category === cat);
-        if (!list.length) return null;
-        return (
-          <div key={cat} className="ach-cat">
-            <h3 className="ach-cat-title">
-              {cat} <small>{list.filter((a) => a.tier > 0).length}/{list.length}</small>
-            </h3>
-            <div className="ach-grid">
-              {list.map((a) => (
-                <Card key={a.id} a={a} />
-              ))}
-            </div>
-          </div>
-        );
-      })}
+      {GROUPS.map((group) => (
+        <div key={group.join()} className={group.length > 1 ? "ach-row" : undefined}>
+          {group.map((cat) => {
+            const list = items.filter((a) => a.category === cat);
+            if (!list.length) return null;
+            return (
+              <div key={cat} className="ach-cat">
+                <h3 className="ach-cat-title">
+                  {cat} <small>{list.filter((a) => a.tier > 0).length}/{list.length}</small>
+                </h3>
+                <div className="ach-grid">
+                  {list.map((a) => (
+                    <Card key={a.id} a={a} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ))}
     </section>
   );
 }

@@ -129,7 +129,7 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
           </div>
         </div>
         <p className="muted" style={{ margin: "0 0 4px" }}>
-          Pro Auszeichnung siehst du die drei Besten und wie viele Spieler die höchste Stufe (Gold) erreicht haben.
+          Pro Auszeichnung siehst du die drei Besten.
         </p>
 
         {shownCats.map((c) => (
@@ -162,9 +162,6 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
                           </div>
                         ))
                       )}
-                    </div>
-                    <div className="trophy-foot muted">
-                      {highest >= 4 ? `Höchste vergebene Stufe: ${TIER_NAME[highest]}` : golds === 0 ? "Noch kein Gold vergeben" : `${golds} von ${total} haben Gold oder mehr`}
                     </div>
                   </div>
                 ))}

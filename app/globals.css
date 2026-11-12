@@ -511,3 +511,103 @@ td.num, th.num { text-align: right; }
   .brand-logo { height: 38px; }
   .hero { padding: 22px 14px; }
 }
+
+/* Trophäenschrank kompakter: mehr Kacheln pro Zeile, engere Zeilen */
+.trophy-grid { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+.trophy { padding: 10px 12px; gap: 6px; }
+.trophy-head { gap: 10px; }
+.trophy-icon { font-size: 24px; }
+.trophy-name { font-size: 13px; }
+.trophy-desc { font-size: 12px; }
+.holders { gap: 0; }
+.holder-row { grid-template-columns: 12px 10px 1fr auto; gap: 8px; padding: 3px 0; }
+.holder-name { font-size: 14px; }
+.holder-val { font-size: 12px; }
+.ach-cat { margin-top: 12px; }
+
+/* Auszeichnungen im Profil kompakter */
+.ach-grid { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+.ach { padding: 8px 12px 8px; }
+.ach-icon { font-size: 22px; }
+.ach-tier { font-size: 10px; }
+.ach-name { font-size: 13px; margin-top: 4px; }
+.ach-desc { font-size: 12px; line-height: 1.2; }
+.ach-value { font-size: 17px; margin: 3px 0 5px; }
+.ach-next { font-size: 11px; margin-top: 4px; line-height: 1.2; }
+.ach-cat-title { margin-bottom: 6px; }
+
+/* Gesperrte Kacheln: nur den Inhalt abdunkeln (opacity auf der Kachel selbst lässt sie mit dem Blur-Hintergrund verschwinden) */
+.ach.locked { opacity: 1; }
+.ach.locked > * { opacity: 0.55; }
+
+/* Teamplay und Auftritte nebeneinander */
+.ach-row { display: flex; flex-wrap: wrap; column-gap: 28px; align-items: flex-start; }
+.ach-row .ach-grid { grid-template-columns: repeat(auto-fill, 175px); }
+.ach-row .ach-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.ach-row .ach { width: 175px; }
+.ach-row { column-gap: 8px; }
+.mvp-tag { display: inline-block; margin-left: 6px; padding: 0 5px; font-family: var(--font-display); font-size: 10px; font-weight: 900; letter-spacing: 0.1em; line-height: 16px; color: #1a1300; background: linear-gradient(180deg, #ffd96b, #e0a820); border: 1px solid #f5c542; box-shadow: 0 0 8px rgba(245, 197, 66, 0.5); vertical-align: middle; }
+.mvp-tag.mvp-before { margin-left: 0; margin-right: 6px; }
+
+/* Matches: ELO pro Spieler, aufklappbare Details, Überraschungs-Animation */
+.match-grid { align-items: start; }
+.mini-delta { margin-left: 6px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mini-delta.before { margin-left: 0; margin-right: 6px; }
+.mini-delta.pos { color: var(--pos, #3ee6b0); }
+.mini-delta.neg { color: var(--neg, #ff5d73); }
+.match-row { position: relative; }
+.match-more { grid-column: 1 / -1; margin-top: 2px; border-top: 1px solid var(--line); padding-top: 6px; }
+.match-more summary { cursor: pointer; list-style: none; text-align: center; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); user-select: none; }
+.match-more summary::-webkit-details-marker { display: none; }
+.match-more summary::after { content: " ▾"; }
+.match-more[open] summary::after { content: " ▴"; }
+.match-more summary:hover { color: var(--accent); }
+.match-more table { width: 100%; margin-top: 8px; font-size: 14px; border-collapse: collapse; }
+.match-more th { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; text-align: left; padding: 2px 6px; }
+.match-more th.num, .match-more td.num { text-align: right; }
+.match-more td { padding: 3px 6px; color: var(--muted); }
+.match-more tr.won td:first-child a { color: var(--text); font-weight: 700; }
+.match-more tr.sep td { padding: 0; height: 1px; background: var(--line); }
+.match-more[open] { animation: moreIn 0.25s ease; }
+.more-link { display: block; text-align: right; font-size: 13px; margin-top: 6px; }
+@keyframes moreIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.match-row.upset { border-left-color: #f5c542 !important; animation: upsetGlow 2.4s ease-in-out infinite; overflow: hidden; }
+.match-row.upset::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -50%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(245, 197, 66, 0.22), transparent); animation: upsetSweep 3.6s ease-in-out infinite; }
+.upset-tag { position: absolute; top: 0; left: 50%; transform: translateX(-50%); padding: 0 10px; font-family: var(--font-display); font-size: 10px; font-weight: 900; letter-spacing: 0.14em; line-height: 16px; text-transform: uppercase; white-space: nowrap; color: #1a1300; background: linear-gradient(180deg, #ffd96b, #e0a820); animation: upsetPulse 1.2s ease-in-out infinite; }
+.match-row.upset { padding-top: 22px; }
+@keyframes upsetGlow { 0%, 100% { box-shadow: inset 0 0 0 0 rgba(245, 197, 66, 0); } 50% { box-shadow: inset 0 0 22px 0 rgba(245, 197, 66, 0.18); } }
+@keyframes upsetSweep { 0% { left: -50%; } 60%, 100% { left: 130%; } }
+@keyframes upsetPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25) drop-shadow(0 0 6px rgba(245, 197, 66, 0.9)); } }
+@media (prefers-reduced-motion: reduce) { .match-row.upset, .match-row.upset::after, .upset-tag, .match-more[open] { animation: none; } }
+.td-tag { display: inline-block; margin-left: 6px; padding: 0 5px; font-family: var(--font-display); font-size: 10px; font-weight: 900; letter-spacing: 0.1em; line-height: 16px; color: #00131a; background: linear-gradient(180deg, #7fe6ff, #19b4e0); border: 1px solid #4fd2ff; box-shadow: 0 0 8px rgba(79, 210, 255, 0.5); vertical-align: middle; }
+.td-tag.mvp-before { margin-left: 0; margin-right: 6px; }
+
+/* Match-Seite: beide Teams-Tabellen mit gleichen Spaltenbreiten, damit Werte untereinander stehen */
+.match-table { table-layout: fixed; width: 100%; }
+.match-table th:not(:first-child), .match-table td:not(:first-child) { width: 64px; }
+.match-table th:nth-child(2), .match-table td:nth-child(2) { width: 78px; }
+.match-table td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.match-table th:not(:first-child), .match-table td:not(:first-child) { width: 92px; }
+.match-table th:nth-child(2), .match-table td:nth-child(2) { width: 110px; }
+.match-table td { font-size: 17px; padding-top: 10px; padding-bottom: 10px; }
+.match-table th:first-child, .match-table td:first-child { width: 28%; }
+.match-table th:nth-child(2), .match-table td:nth-child(2) { width: 14%; }
+.match-table th:not(:first-child):not(:nth-child(2)), .match-table td:not(:first-child):not(:nth-child(2)) { width: 11.6%; }
+
+/* Letzte Matches auf der Rangliste: lange Namen nicht mitten im Wort umbrechen */
+.home-right .match-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+.home-right .match-row .side { overflow-wrap: normal; }
+.home-right .match-row .side a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.home-right .score { min-width: 64px; }
+
+/* Vollständige Namen + Kästchen: nichts kürzen, Kästchen rutschen bei Platzmangel unter den Namen */
+.home-right .match-row .side a { overflow: visible; text-overflow: clip; display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px; row-gap: 2px; }
+.home-right .match-row .side.right a { justify-content: flex-end; }
+.home-right .match-row .side a .mvp-tag, .home-right .match-row .side a .td-tag { margin: 0; }
+.home-right .match-row .side { font-size: 14px; }
+
+/* Kästchen bleiben in der Namenszeile (nicht darunter), dafür kompakter */
+.home-right .match-row .side a { flex-wrap: nowrap; white-space: nowrap; column-gap: 4px; }
+.home-right .match-row .side a .mvp-tag, .home-right .match-row .side a .td-tag { font-size: 9px; padding: 0 3px; line-height: 14px; letter-spacing: 0.04em; flex: none; }
+.home-right .match-row { gap: 6px; padding-left: 8px; padding-right: 8px; }
+.home-right .match-row .side { font-size: 13.5px; }

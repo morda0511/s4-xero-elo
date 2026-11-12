@@ -20,7 +20,7 @@ export function MatchGrid({ matches, focus, q }: { matches: ProcessedMatch[]; fo
           </h2>
           <div className="match-grid">
             {g.items.map((m) => (
-              <MatchRow key={m.id} m={m} focus={focus} q={q} />
+              <MatchRow key={m.id} m={m} focus={focus} q={q} rich />
             ))}
           </div>
         </section>
