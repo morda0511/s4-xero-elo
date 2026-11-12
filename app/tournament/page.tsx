@@ -218,7 +218,7 @@ export default async function Tournament({ searchParams }: { searchParams: Promi
       </div>
 
       {!finalOnly && (
-        <div className="card tight" style={{ marginBottom: 20 }}>
+        <div className="card tight tn-table" style={{ marginBottom: 20 }}>
           <h2 style={{ padding: "16px 16px 0" }}>Tabelle</h2>
           <div className="table-wrap">
             <table>

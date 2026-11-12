@@ -44,7 +44,7 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
       </section>
 
       <div className="split-grid">
-        <div className="card tight" style={{ minWidth: 0 }}>
+        <div className="card tight collector" style={{ minWidth: 0 }}>
           <h2 style={{ padding: "16px 16px 0" }}>Sammler-Rangliste</h2>
           <div className="table-wrap">
             <table>
@@ -52,12 +52,12 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
                 <tr>
                   <th className="rank">#</th>
                   <th>Spieler</th>
-                  <th className="num" style={{ color: TIER_COLOR[5] }}>Diamant</th>
-                  <th className="num" style={{ color: TIER_COLOR[4] }}>Platin</th>
-                  <th className="num" style={{ color: TIER_COLOR[3] }}>Gold</th>
-                  <th className="num" style={{ color: TIER_COLOR[2] }}>Silber</th>
-                  <th className="num" style={{ color: TIER_COLOR[1] }}>Bronze</th>
-                  <th className="num">Punkte</th>
+                  <th className="num" style={{ color: TIER_COLOR[5] }}><span className="th-long">Diamant</span><span className="th-short">Dia</span></th>
+                  <th className="num" style={{ color: TIER_COLOR[4] }}><span className="th-long">Platin</span><span className="th-short">Pla</span></th>
+                  <th className="num" style={{ color: TIER_COLOR[3] }}><span className="th-long">Gold</span><span className="th-short">Gol</span></th>
+                  <th className="num" style={{ color: TIER_COLOR[2] }}><span className="th-long">Silber</span><span className="th-short">Sil</span></th>
+                  <th className="num" style={{ color: TIER_COLOR[1] }}><span className="th-long">Bronze</span><span className="th-short">Bro</span></th>
+                  <th className="num">Pkt<span className="th-long">e</span></th>
                   <th className="hide-sm" style={{ width: "28%" }} />
                 </tr>
               </thead>
