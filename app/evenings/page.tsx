@@ -26,11 +26,7 @@ export default async function Evenings({ searchParams }: { searchParams: Promise
       <section className="page-hero">
         <div className="hero-top">
           <div>
-            <p className="kicker">{ds.season ? ds.season.name : "Allzeit"} · {evenings.length} Abende</p>
             <h1>Spielabende</h1>
-            <p className="sub">
-              Wer hat an dem Abend am besten abgeschnitten? Gewertet wird die ELO-Änderung über alle Matches des Tages (mindestens {MIN_GAMES_FOR_BEST} Matches).
-            </p>
           </div>
           <Suspense>
             <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />

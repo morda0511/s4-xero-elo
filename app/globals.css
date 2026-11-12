@@ -733,12 +733,6 @@ tr.tn-qual td { background: oklch(0.8 0.15 90 / 8%); }
 
 /* ================= Handy-Ansicht (alles ohne Zoomen/Seitenwechsel im Browser lesbar) ================= */
 @media (max-width: 760px) {
-  /* Menü: alle Punkte sichtbar (umbrechen statt seitlich wischen), nicht mitscrollen */
-  .nav { position: static; }
-  .nav-inner { flex-wrap: wrap; overflow: visible; gap: 8px 12px; padding-top: 8px; padding-bottom: 8px; }
-  .nav-links { flex-wrap: wrap; flex-basis: 100%; gap: 4px 2px; }
-  .nav-links a { padding: 6px 9px; font-size: 13px; letter-spacing: 0.04em; }
-
   /* Top 5: kompakte Zeilen statt riesiger Kacheln */
   .podium { margin-top: 20px; gap: 8px; }
   .podium .card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 10px 14px; }
@@ -821,4 +815,24 @@ tr.tn-qual td { background: oklch(0.8 0.15 90 / 8%); }
   .tn-table td:nth-child(2) { white-space: normal; overflow-wrap: break-word; }
   .tn-table td.num, .tn-table th.num { font-size: 13px; }
   .tn-line { font-size: 15px; padding: 8px; }
+}
+
+/* Menü: am PC eine Reihe, auf dem Handy ein Auswahlmenü */
+.nav-menu { display: contents; }
+.nav-toggle { display: none; }
+@media (max-width: 760px) {
+  .nav-inner { position: relative; overflow: visible; justify-content: space-between; gap: 12px; padding-top: 6px; padding-bottom: 6px; }
+  .nav-menu { display: flex; flex: 1; justify-content: flex-end; }
+  .nav-toggle { display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 14px; background: oklch(0.82 0.15 200 / 12%); border: 1px solid var(--line-strong); color: var(--accent); }
+  .nav-caret { font-size: 12px; }
+  .nav-links { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 40; flex-direction: column; flex-wrap: nowrap; gap: 2px; padding: 8px; background: oklch(0.15 0.035 270); border: 1px solid var(--line-strong); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 12px 14px; font-size: 15px; clip-path: none; }
+}
+@media (max-width: 640px) {
+  .collector .player-cell { font-size: 13px; }
+  .collector th, .collector td { padding-left: 2px; padding-right: 2px; }
+  .collector th:first-child, .collector td:first-child { padding-left: 8px; width: 26px; }
+  .collector td.num, .collector th.num { font-size: 12px; }
+  .collector th.num { font-size: 9px; }
 }

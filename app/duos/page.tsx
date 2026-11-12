@@ -69,11 +69,7 @@ export default async function Duos({ searchParams }: { searchParams: Promise<{ s
       <section className="page-hero">
         <div className="hero-top">
           <div>
-            <p className="kicker">{ds.season ? ds.season.name : "Allzeit"} · Kombinationen</p>
             <h1>Duos &amp; Teams</h1>
-            <p className="sub">
-              Welche Spieler gewinnen zusammen am meisten? Gewertet werden Kombinationen mit mindestens {cfg.min} gemeinsamen Matches.
-            </p>
           </div>
           <div className="filter-bar">
             <div className="seg">

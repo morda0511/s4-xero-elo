@@ -21,9 +21,7 @@ export default async function Balancer({ searchParams }: { searchParams: Promise
       <section className="page-hero">
         <div className="hero-top">
           <div>
-            <p className="kicker">Faire Teams</p>
             <h1>Team-Balancer</h1>
-            <p className="sub">Wer ist heute online? Auswählen und die fairsten Teams nach ELO bekommen.</p>
           </div>
           <Suspense>
             <SeasonPicker seasons={ds.seasons} current={ds.season?.id ?? ALL_TIME} />

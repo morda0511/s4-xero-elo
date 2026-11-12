@@ -38,14 +38,13 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
     <>
       <DemoBanner demo={ds.demo} />
       <section className="page-hero">
-        <p className="kicker">Allzeit · {template.length} Auszeichnungen</p>
         <h1>Trophäenschrank</h1>
-        <p className="sub">Wer sammelt am meisten? Bronze 1, Silber 2, Gold 3, Platin 5, Diamant 8 Punkte.</p>
       </section>
 
       <div className="split-grid">
         <div className="card tight collector" style={{ minWidth: 0 }}>
           <h2 style={{ padding: "16px 16px 0" }}>Sammler-Rangliste</h2>
+          <p className="muted" style={{ margin: "2px 16px 0", fontSize: 13 }}>Punkte: Bronze 1 · Silber 2 · Gold 3 · Platin 5 · Diamant 8</p>
           <div className="table-wrap">
             <table>
               <thead>
@@ -128,9 +127,6 @@ export default async function Trophies({ searchParams }: { searchParams: Promise
             ))}
           </div>
         </div>
-        <p className="muted" style={{ margin: "0 0 4px" }}>
-          Pro Auszeichnung siehst du die drei Besten.
-        </p>
 
         {shownCats.map((c) => (
           <div key={c} className="ach-cat">

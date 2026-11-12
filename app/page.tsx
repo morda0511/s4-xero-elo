@@ -105,7 +105,6 @@ export default async function Leaderboard({
       <section className="hero">
         <div className="hero-top">
           <div>
-            <p className="kicker">{ds.season ? `${ds.season.name} · Live` : "Allzeit"}</p>
             <h1>Rangliste</h1>
           </div>
           <div className="hero-side">

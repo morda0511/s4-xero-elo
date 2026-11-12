@@ -44,7 +44,6 @@ export default async function Matches({
       <section className="page-hero">
         <div className="hero-top">
           <div>
-            <p className="kicker">{ds.season ? ds.season.name : "Allzeit"} · Match-Historie</p>
             <h1>Matches</h1>
             <p className="sub">
               {list.length} Matches · {upsets} Überraschungssiege

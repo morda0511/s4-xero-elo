@@ -31,9 +31,7 @@ export default async function Seasons() {
     <>
       <DemoBanner demo={base.demo} />
       <section className="page-hero">
-        <p className="kicker">Hall of Fame</p>
         <h1>Saisons &amp; Rekorde</h1>
-        <p className="sub">Die ELO läuft über alle Saisons durch (Start 1500, kein Reset). Eine Saison zeigt, wer in diesem Zeitraum am stärksten war.</p>
       </section>
 
       <div className="card tight">

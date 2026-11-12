@@ -115,13 +115,7 @@ export default async function Tournament({ searchParams }: { searchParams: Promi
 
   const header = (
     <section className="page-hero">
-      <p className="kicker">Turnier</p>
       <h1>2v2-Turnier</h1>
-      <p className="sub">
-        {t
-          ? "Spielt ganz normal auf Xero. Tabelle, Spielplan und Finale füllen sich von selbst, sobald ein Match zwischen zwei Turnier-Teams in den Daten auftaucht."
-          : "Wer ist online? Auswählen, die Teams werden nach ELO ausgelost (jedes Mal etwas anders). Dann spielt jeder gegen jeden zweimal, die Besten zwei spielen das Finale."}
-      </p>
     </section>
   );
   const note = sp.msg ? <div className="card" style={{ marginBottom: 16 }}>{sp.msg}</div> : null;
