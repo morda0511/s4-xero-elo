@@ -5,6 +5,7 @@ import { MatchRow } from "@/components/MatchRow";
 import { FireVideo } from "@/components/FireVideo";
 import { RoleBadgeHover } from "@/components/RoleHover";
 import { SeasonPicker } from "@/components/SeasonPicker";
+import { ROLE_COLOR } from "@/lib/roles";
 import { DemoBanner, FlameIcon, Form, PlayerLink, RoleBadge, Streak, TrophyIcon } from "@/components/ui";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 import { kd, pct, signed } from "@/lib/format";
@@ -70,6 +71,11 @@ export default async function Leaderboard({
     [...placed]
       .filter((p) => p.streak >= 3 || (gainOf.get(p.name) ?? 0) >= 100)
       .sort((x, y) => heat(y) - heat(x) || y.elo - x.elo)[0] ?? null;
+  /** Namen in der Farbe der Rolle (ohne Rolle: normale Farbe). */
+  const roleColor = (name: string) => {
+    const r = ds.roles.get(name)?.role;
+    return r ? ROLE_COLOR[r] : undefined;
+  };
   const hotInfo = (p: PlayerStats): string | null => {
     if (p !== hotPlayer) return null;
     const g = gainOf.get(p.name) ?? 0;
@@ -223,7 +229,7 @@ export default async function Leaderboard({
                     <tr key={p.name}>
                       <td className="rank">{i + 1}</td>
                       <td>
-                        <PlayerLink name={p.name} q={q} />
+                        <PlayerLink name={p.name} q={q} color={roleColor(p.name)} />
                       </td>
                       <td className="hide-sm">
                         <RoleBadgeHover up={i >= 4} role={ds.roles.get(p.name)?.role} stats={ds.roles.get(p.name)} />
@@ -268,7 +274,7 @@ export default async function Leaderboard({
                     <tr key={p.name}>
                       <td className={`rank ${r && r <= 3 ? `r${r}` : ""}`}>{sort === "elo" ? (r ?? "–") : i + 1}</td>
                       <td>
-                        <PlayerLink name={p.name} q={q} fire={p === hotPlayer && !podium.includes(p)} up />
+                        <PlayerLink name={p.name} q={q} fire={p === hotPlayer && !podium.includes(p)} up color={roleColor(p.name)} />
                       </td>
                       <td className="num elo">{p.elo}</td>
                       <td className="num delta">

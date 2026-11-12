@@ -69,7 +69,7 @@ function LoadoutCard({ name }: { name: string }) {
   );
 }
 
-export function PlayerLink({ name, q, avatar = true, loadout = true, fire = false, up = false }: { name: string; q?: string; avatar?: boolean; loadout?: boolean; fire?: boolean; up?: boolean }) {
+export function PlayerLink({ name, q, avatar = true, loadout = true, fire = false, up = false, color }: { name: string; q?: string; avatar?: boolean; loadout?: boolean; fire?: boolean; up?: boolean; color?: string }) {
   return (
     <span className={`player-hover${up ? " up" : ""}`}>
       <Link href={playerHref(name, q)} className="player-cell">
@@ -81,7 +81,7 @@ export function PlayerLink({ name, q, avatar = true, loadout = true, fire = fals
         ) : (
           <Avatar name={name} />
         ))}
-        <span>{name}</span>
+        <span style={color ? { color } : undefined}>{name}</span>
       </Link>
       {loadout && <LoadoutCard name={name} />}
     </span>
