@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { InstallButton } from "./InstallButton";
 
 const LINKS = [
   ["/", "Rangliste"],
@@ -33,6 +34,7 @@ export function NavLinks() {
 
   return (
     <div className="nav-menu">
+      <InstallButton />
       <button type="button" className="nav-toggle" aria-expanded={open} aria-controls="nav-list" onClick={() => setOpen((o) => !o)}>
         <span>{current}</span>
         <span className="nav-caret" aria-hidden="true">{open ? "▴" : "▾"}</span>

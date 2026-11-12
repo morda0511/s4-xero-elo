@@ -841,3 +841,20 @@ tr.tn-qual td { background: oklch(0.8 0.15 90 / 8%); }
 .nav { padding-top: env(safe-area-inset-top); }
 .container { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
 body { padding-bottom: env(safe-area-inset-bottom); }
+
+/* "App"-Knopf zum Installieren (nur Handy) */
+.install-btn { display: none; }
+.install-hint { display: none; }
+@media (max-width: 760px) {
+  .install-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 12px; font-size: 13px; margin-right: 8px; border: 1px solid var(--gold); color: var(--gold); background: oklch(0.85 0.16 85 / 8%); }
+  .install-hint { display: block; position: fixed; left: 12px; right: 12px; top: 64px; z-index: 50; padding: 14px 16px; background: oklch(0.15 0.035 270); border: 1px solid var(--gold); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); }
+  .install-hint p { margin: 6px 0 10px; }
+}
+@media (max-width: 760px) {
+  .podium .card { column-gap: 8px; padding: 10px 12px; }
+  .podium .pod-rank { font-size: 22px; min-width: 34px; }
+  .podium .pod-name { font-size: 14px; }
+  .podium .pod-name .player-cell { font-size: 14px; gap: 6px; }
+  .podium .pod-name .level-logo, .podium .pod-name .avatar { width: 26px; height: 26px; }
+  .podium .pod-elo .elo { font-size: 18px; }
+}
