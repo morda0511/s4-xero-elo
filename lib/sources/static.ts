@@ -49,10 +49,34 @@ function classify(m: StoredMatch): { players: RawPlayer[]; winner: "A" | "B" } |
   return { players, winner: m.winner === 0 ? "A" : "B" };
 }
 
+/**
+ * Die Xero-API liefert manchmal dasselbe Match zweimal mit verschiedener ID (gleicher Spielstand, gleiche Dauer,
+ * gleiche Werte bei allen Spielern). Solche Doppelungen werden beim Laden aussortiert.
+ */
+const fingerprint = (m: StoredMatch) =>
+  JSON.stringify([
+    m.score,
+    m.durationSec,
+    m.players.map((p) => [canon(p.name), p.kills ?? null, p.deaths ?? null, p.score ?? null]).sort((x, y) => String(x[0]).localeCompare(String(y[0]))),
+  ]);
+
+/**
+ * Kills wie im Spiel: Xero liefert unter `kills` nur normale Kills. Offense-Kills (Kill, während man selbst oder
+ * ein Mitspieler daneben den Fumbi hat) und Defense-Kills (Fumbi-Träger oder Spieler daneben getötet) stehen
+ * getrennt in `offense`/`defense`. Das Spiel zählt alle drei als Kills – hier genauso.
+ */
+const totalKills = (p: RawPlayer) => (p.kills == null ? null : p.kills + (p.offense ?? 0) + (p.defense ?? 0));
+
 export function staticMatches(): Match[] {
   const list = (raw as unknown as { matches: StoredMatch[] }).matches;
   const out: Match[] = [];
+  const seen = new Set<string>();
   list.forEach((m, i) => {
+    if (m.durationSec && m.players.some((p) => p.kills != null)) {
+      const fp = fingerprint(m);
+      if (seen.has(fp)) return;
+      seen.add(fp);
+    }
     const c = classify(m);
     if (!c) return;
     out.push({
@@ -73,7 +97,7 @@ export function staticMatches(): Match[] {
         name: canon(p.name),
         team: p.team === 0 ? ("A" as const) : ("B" as const),
         score: p.score ?? 0,
-        kills: p.kills ?? null,
+        kills: totalKills(p),
         deaths: p.deaths ?? null,
         touchdowns: p.goals ?? null,
         assists: p.assists ?? null,
