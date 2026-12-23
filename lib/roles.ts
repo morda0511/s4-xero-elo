@@ -42,7 +42,12 @@ export interface RoleStats {
   role: Role | null;
 }
 
-const value = (p: MatchPlayer, m: Metric): number => (m === "goals" ? p.touchdowns : p[m]) ?? 0;
+/** `kills` enthält Offense- und Defense-Kills (siehe lib/sources/static.ts). Für die Rolle "Fragger" zählen nur die normalen Kills. */
+const value = (p: MatchPlayer, m: Metric): number => {
+  if (m === "goals") return p.touchdowns ?? 0;
+  if (m === "kills") return Math.max(0, (p.kills ?? 0) - (p.offense ?? 0) - (p.defense ?? 0));
+  return p[m] ?? 0;
+};
 
 export function roleOf(index: Record<Metric, number>): Role {
   const candidates: [Role, number][] = [
