@@ -20,7 +20,13 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/og.jpg"] },
   applicationName: "Xero Academia",
   appleWebApp: { capable: true, title: "Xero Academia", statusBarStyle: "black-translucent" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#0b0d1c", colorScheme: "dark", viewportFit: "cover" };
