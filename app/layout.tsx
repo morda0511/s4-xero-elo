@@ -40,6 +40,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </nav>
         <main className="container">{children}</main>
+        <footer className="container site-foot">
+          <Link href="/admin" prefetch={false}>
+            Admin
+          </Link>
+        </footer>
       </body>
     </html>
   );

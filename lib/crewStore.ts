@@ -13,7 +13,7 @@ const FILE = "data/crew.json";
 
 export const githubConfigured = () => Boolean(process.env.GITHUB_TOKEN);
 
-async function gh(path: string, init: RequestInit = {}) {
+export async function gh(path: string, init: RequestInit = {}) {
   return fetch(`https://api.github.com/repos/${REPO}/${path}`, {
     ...init,
     cache: "no-store",

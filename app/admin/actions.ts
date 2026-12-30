@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkLogin, isAdmin, login, logout } from "@/lib/auth";
 import { addCrew, removeCrew } from "@/lib/crewStore";
+import { setExcluded } from "@/lib/excludeStore";
 
 export async function loginAction(form: FormData) {
   if (!checkLogin(String(form.get("user") ?? ""), String(form.get("password") ?? ""))) redirect("/admin?error=1");
@@ -62,4 +63,30 @@ export async function removeCrewAction(form: FormData) {
   revalidateTag("matches");
   revalidatePath("/admin");
   redirect("/admin?msg=" + encodeURIComponent(msg));
+}
+
+/** Angehakte Matches aus der Wertung nehmen bzw. wieder zurückholen. */
+async function changeMatches(form: FormData, exclude: boolean) {
+  if (!(await isAdmin())) redirect("/admin");
+  const ids = form.getAll("id").map(String).filter(Boolean);
+  if (!ids.length) redirect("/admin?msg=" + encodeURIComponent("Bitte erst ein Match anhaken."));
+  let msg: string;
+  try {
+    await setExcluded(ids, exclude);
+    const n = ids.length === 1 ? "1 Match" : `${ids.length} Matches`;
+    msg = `${n} ${exclude ? "entfernt" : "wieder gewertet"}. In 1–2 Minuten ist es auf der Seite sichtbar.`;
+  } catch (e) {
+    msg = "Fehler: " + (e as Error).message;
+  }
+  revalidateTag("matches");
+  revalidatePath("/", "layout");
+  redirect("/admin?msg=" + encodeURIComponent(msg));
+}
+
+export async function excludeMatchesAction(form: FormData) {
+  await changeMatches(form, true);
+}
+
+export async function restoreMatchesAction(form: FormData) {
+  await changeMatches(form, false);
 }

@@ -1,4 +1,5 @@
 import crewFile from "../../data/crew.json";
+import excludedFile from "../../data/excluded.json";
 import raw from "../../data/site-matches.json";
 import type { Match, Season } from "../types";
 
@@ -67,7 +68,8 @@ const fingerprint = (m: StoredMatch) =>
  */
 const totalKills = (p: RawPlayer) => (p.kills == null ? null : p.kills + (p.offense ?? 0) + (p.defense ?? 0));
 
-export function staticMatches(): Match[] {
+/** `excluded` = Match-IDs, die im Admin-Bereich entfernt wurden (data/excluded.json), z. B. Challenge-Runden. */
+export function staticMatches(excluded: ReadonlySet<string> = new Set(excludedFile.excluded as string[])): Match[] {
   const list = (raw as unknown as { matches: StoredMatch[] }).matches;
   const out: Match[] = [];
   const seen = new Set<string>();
@@ -77,6 +79,7 @@ export function staticMatches(): Match[] {
       if (seen.has(fp)) return;
       seen.add(fp);
     }
+    if (excluded.has(m.id)) return;
     const c = classify(m);
     if (!c) return;
     out.push({
@@ -111,6 +114,12 @@ export function staticMatches(): Match[] {
     });
   });
   return out;
+}
+
+/** Uhrzeit, zu der der Sync ein Match zuerst gesehen hat (Xero liefert selbst keine). Nur wenn sie zum Match-Tag passt. */
+export function seenTimes(): Map<string, string> {
+  const list = (raw as unknown as { matches: StoredMatch[] }).matches;
+  return new Map(list.filter((m) => m.seenAt?.startsWith(m.date)).map((m) => [m.id, m.seenAt!]));
 }
 
 export function staticSeasons(): Season[] {

@@ -1,3 +1,4 @@
+import { AdminMatches } from "@/components/AdminMatches";
 import { isAdmin } from "@/lib/auth";
 import { githubConfigured, listCrew } from "@/lib/crewStore";
 import { hasDb } from "@/lib/db";
@@ -6,7 +7,7 @@ import { addCrewAction, loginAction, logoutAction, removeCrewAction } from "./ac
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin", robots: { index: false } };
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ error?: string; msg?: string }> }) {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ error?: string; msg?: string; all?: string }> }) {
   const sp = await searchParams;
 
   if (!(await isAdmin())) {
@@ -42,8 +43,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <div className="hero-top">
           <div>
             <p className="kicker">Verwaltung</p>
-            <h1>Crew</h1>
-            <p className="sub">Hier fügst du neue Spieler hinzu oder entfernst sie. Es zählen nur Matches, in denen ausschließlich Crew-Spieler spielen.</p>
+            <h1>Admin</h1>
+            <p className="sub">Hier entfernst du Matches, die nicht zählen sollen, und verwaltest die Crew. Es zählen nur Matches, in denen ausschließlich Crew-Spieler spielen.</p>
           </div>
           <form action={logoutAction}>
             <button type="submit">Ausloggen</button>
@@ -53,13 +54,18 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
       {sp.msg && <div className="banner">{sp.msg}</div>}
       {loadError && <div className="banner">{loadError}</div>}
-      {!canEdit && (
+      {!canEdit && process.env.NODE_ENV === "development" && (
+        <div className="banner">Lokaler Test: Matches entfernen geht hier. Die Crew ändern geht nur auf der Live-Seite.</div>
+      )}
+      {!canEdit && process.env.NODE_ENV !== "development" && (
         <div className="banner">
           Zum Ändern fehlt noch <code>GITHUB_TOKEN</code> in den Vercel-Einstellungen (Anleitung im Chat). Bis dahin siehst du nur die aktuelle Liste.
         </div>
       )}
 
-      <div className="grid g2" style={{ alignItems: "start" }}>
+      <AdminMatches showAll={sp.all === "1"} canEdit={canEdit || process.env.NODE_ENV === "development"} />
+
+      <div className="grid g2 section" style={{ alignItems: "start" }}>
         <form action={addCrewAction} className="card" style={{ display: "grid", gap: 10 }}>
           <h2 style={{ margin: 0 }}>Spieler hinzufügen</h2>
           <p className="muted" style={{ margin: 0, fontSize: 15 }}>

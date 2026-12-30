@@ -34,7 +34,7 @@ const loadRaw = unstable_cache(
  *   0.75           = z. B. 6 von 8 Spielern aus der Crew
  * Spieler außerhalb der Crew werden nie in Ranglisten angezeigt.
  */
-function crewFilter(matches: Match[], crew: string[], guests: string[] = []) {
+export function crewFilter(matches: Match[], crew: string[], guests: string[] = []) {
   if (!crew.length) return matches;
   // Bekannte Gäste (aus den alten Daten) zählen wie Crew-Mitglieder für die Frage, ob ein Match gewertet wird
   const set = new Set([...crew, ...guests].map((c) => c.toLowerCase()));
