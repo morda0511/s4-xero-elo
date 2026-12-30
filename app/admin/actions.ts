@@ -87,7 +87,7 @@ async function changeMatches(form: FormData, exclude: boolean) {
   try {
     await setExcluded(ids, exclude);
     const n = ids.length === 1 ? "1 Match" : `${ids.length} Matches`;
-    msg = `${n} ${exclude ? "entfernt" : "wieder gewertet"}. In 1–2 Minuten ist es auf der Seite sichtbar.`;
+    msg = `${n} ${exclude ? "entfernt" : "wieder gewertet"}.`;
   } catch (e) {
     msg = "Fehler: " + (e as Error).message;
   }
@@ -100,19 +100,17 @@ export async function excludeMatchesAction(form: FormData) {
   await changeMatches(form, true);
 }
 
-/** "Entfernen" direkt an einem Match (Matches- und Match-Seite). */
-export async function removeMatchAction(form: FormData) {
-  if (!(await isAdmin())) redirect("/admin");
-  let msg: string;
+/** "Entfernen" direkt an einem Match. Ohne Weiterleitung, damit die Seite stehen bleibt. Rückgabe: Fehlertext oder "". */
+export async function removeMatchAction(id: string): Promise<string> {
+  if (!(await isAdmin())) return "Bitte neu anmelden.";
   try {
-    await setExcluded([String(form.get("id"))], true);
-    msg = "Match entfernt. In 1–2 Minuten ist es weg (zurückholen kannst du es unter Admin).";
+    await setExcluded([id], true);
   } catch (e) {
-    msg = "Fehler: " + (e as Error).message;
+    return "Fehler: " + (e as Error).message;
   }
   revalidateTag("matches");
   revalidatePath("/", "layout");
-  redirect("/matches?msg=" + encodeURIComponent(msg));
+  return "";
 }
 
 export async function restoreMatchesAction(form: FormData) {

@@ -3,6 +3,7 @@ import { hasDb, loadCrewFromDb, loadMatchesFromDb, loadSeasonsFromDb } from "./d
 import { demoMatches, demoSeasons } from "./demo";
 import { ELO_CONFIG } from "./config";
 import { processMatches, type EloResult } from "./elo";
+import { listExcluded } from "./excludeStore";
 import { roleStats, type RoleStats } from "./roles";
 import { STATIC_CREW, STATIC_GUESTS, staticMatches, staticSeasons } from "./sources/static";
 import type { Match, Season } from "./types";
@@ -18,7 +19,10 @@ const loadRaw = unstable_cache(
   async (): Promise<{ matches: Match[]; seasons: Season[]; crew: string[]; guests: string[]; demo: boolean }> => {
     if (!hasDb()) {
       if (process.env.USE_DEMO === "true") return { matches: demoMatches(), seasons: demoSeasons(), crew: envCrew(), guests: [], demo: true };
-      return { matches: staticMatches(), seasons: staticSeasons(), crew: envCrew().length ? envCrew() : STATIC_CREW, guests: STATIC_GUESTS, demo: false };
+      // Entfernte Matches direkt frisch holen, damit eine Admin-Änderung sofort wirkt (nicht erst nach dem Neubau).
+      // Klappt das nicht, gilt die Liste vom letzten Neubau.
+      const excluded = await listExcluded().then((ids) => new Set(ids)).catch(() => undefined);
+      return { matches: staticMatches(excluded), seasons: staticSeasons(), crew: envCrew().length ? envCrew() : STATIC_CREW, guests: STATIC_GUESTS, demo: false };
     }
     const [matches, seasons, dbCrew] = await Promise.all([loadMatchesFromDb(), loadSeasonsFromDb(), loadCrewFromDb()]);
     return { matches, seasons, crew: dbCrew.length ? dbCrew : envCrew(), guests: [], demo: false };

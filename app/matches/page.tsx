@@ -14,7 +14,7 @@ const PER_PAGE = 48;
 export default async function Matches({
   searchParams,
 }: {
-  searchParams: Promise<{ season?: string; player?: string; map?: string; page?: string; msg?: string }>;
+  searchParams: Promise<{ season?: string; player?: string; map?: string; page?: string }>;
 }) {
   const sp = await searchParams;
   const ds = await getDataset(sp.season);
@@ -82,7 +82,6 @@ export default async function Matches({
         </div>
       </section>
 
-      {sp.msg && admin && <div className="banner">{sp.msg}</div>}
       {admin && (
         <p className="muted">
           Admin-Modus ·{" "}

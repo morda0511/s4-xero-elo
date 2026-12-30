@@ -1071,3 +1071,4 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 .login-pop { position: absolute; right: 0; top: calc(100% + 10px); width: 260px; display: grid; gap: 10px; padding: 16px; background: oklch(0.15 0.035 270); border: 1px solid var(--line-strong); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); }
 .login-pop input { width: 100%; box-sizing: border-box; }
 .login-pop form button { width: 100%; }
+.match-row:has(.adm-x.busy) { display: none; }
