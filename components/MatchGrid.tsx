@@ -3,7 +3,7 @@ import { dayKey, dayLabel } from "@/lib/format";
 import type { ProcessedMatch } from "@/lib/types";
 
 /** Matches nach Tag gruppiert, pro Tag ein Raster aus Match-Karten. */
-export function MatchGrid({ matches, focus, q }: { matches: ProcessedMatch[]; focus?: string; q?: string }) {
+export function MatchGrid({ matches, focus, q, admin }: { matches: ProcessedMatch[]; focus?: string; q?: string; admin?: boolean }) {
   const groups: { key: string; label: string; items: ProcessedMatch[] }[] = [];
   for (const m of matches) {
     const key = dayKey(m.playedAt);
@@ -20,7 +20,7 @@ export function MatchGrid({ matches, focus, q }: { matches: ProcessedMatch[]; fo
           </h2>
           <div className="match-grid">
             {g.items.map((m) => (
-              <MatchRow key={m.id} m={m} focus={focus} q={q} rich />
+              <MatchRow key={m.id} m={m} focus={focus} q={q} rich admin={admin} />
             ))}
           </div>
         </section>

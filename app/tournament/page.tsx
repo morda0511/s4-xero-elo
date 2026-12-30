@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Avatar, DemoBanner } from "@/components/ui";
+import { isAdmin } from "@/lib/auth";
 import { ALL_TIME, getDataset } from "@/lib/data";
 import {
   archiveFrom,
@@ -90,6 +91,7 @@ function History({ list }: { list: Archived[] }) {
 export default async function Tournament({ searchParams }: { searchParams: Promise<{ msg?: string; sim?: string }> }) {
   const sp = await searchParams;
   const sim = sp.sim === "1";
+  const admin = await isAdmin();
   const ds = await getDataset(ALL_TIME);
   const q = `season=${ALL_TIME}`;
 
@@ -294,9 +296,11 @@ export default async function Tournament({ searchParams }: { searchParams: Promi
 
       {!sim && (
         <div className="tn-actions">
-          <form action={endTournament}>
-            <button type="submit">{st.champion ? "Turnier abschließen und Sieger speichern" : "Turnier abbrechen"}</button>
-          </form>
+          {(st.champion || admin) && (
+            <form action={endTournament}>
+              <button type="submit">{st.champion ? "Turnier abschließen und Sieger speichern" : "Turnier abbrechen"}</button>
+            </form>
+          )}
           <span className="muted">Ein Match zählt nur, wenn genau diese beiden Teams (je 2 Spieler) gegeneinander gespielt haben.</span>
         </div>
       )}

@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 
 const COOKIE = "s4_admin";
 
-// Standard-Zugang für die Crew: Benutzer "admin", Passwort "team" (in Vercel mit ADMIN_USER / ADMIN_PASSWORD änderbar).
+// Standard-Zugang für die Crew: Benutzer "admin", Passwort "Academia" (in Vercel mit ADMIN_USER / ADMIN_PASSWORD änderbar).
 const USER = () => process.env.ADMIN_USER ?? "admin";
-const PASS = () => process.env.ADMIN_PASSWORD ?? "team";
+const PASS = () => process.env.ADMIN_PASSWORD ?? "Academia";
 
 const token = (user: string, pw: string) => createHash("sha256").update(`s4-elo:${user}:${pw}`).digest("hex");
 

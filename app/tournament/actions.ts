@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { isAdmin } from "@/lib/auth";
 import { ALL_TIME, getDataset } from "@/lib/data";
 import { archiveFrom, computeStanding, getTournament, saveTournament, type Team } from "@/lib/tournament";
 
@@ -47,6 +48,8 @@ export async function endTournament() {
       const ds = await getDataset(ALL_TIME);
       archive = archiveFrom(t, computeStanding(t, ds.matches));
     }
+    // Abbrechen (ohne Sieger) darf nur der Admin, den Sieger speichern darf jeder
+    if (!archive && !(await isAdmin())) throw new Error("Abbrechen kann nur der Admin.");
     await saveTournament(null, archive ? "Turnier beendet (Sieger gespeichert)" : "Turnier abgebrochen", archive);
     if (!archive) msg = "Turnier beendet. Es gab noch keinen Sieger, deshalb wurde nichts gespeichert.";
   } catch (e) {

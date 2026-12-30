@@ -12,6 +12,19 @@ export async function loginAction(form: FormData) {
   redirect("/admin");
 }
 
+/** Login-Fenster oben rechts: bleibt auf der aktuellen Seite. */
+export async function popupLoginAction(_prev: string, form: FormData): Promise<string> {
+  if (!checkLogin(String(form.get("user") ?? ""), String(form.get("password") ?? ""))) return "Benutzername oder Passwort falsch.";
+  await login();
+  revalidatePath("/", "layout");
+  return "";
+}
+
+export async function popupLogoutAction() {
+  await logout();
+  revalidatePath("/", "layout");
+}
+
 export async function logoutAction() {
   await logout();
   redirect("/admin");
@@ -85,6 +98,21 @@ async function changeMatches(form: FormData, exclude: boolean) {
 
 export async function excludeMatchesAction(form: FormData) {
   await changeMatches(form, true);
+}
+
+/** "Entfernen" direkt an einem Match (Matches- und Match-Seite). */
+export async function removeMatchAction(form: FormData) {
+  if (!(await isAdmin())) redirect("/admin");
+  let msg: string;
+  try {
+    await setExcluded([String(form.get("id"))], true);
+    msg = "Match entfernt. In 1–2 Minuten ist es weg (zurückholen kannst du es unter Admin).";
+  } catch (e) {
+    msg = "Fehler: " + (e as Error).message;
+  }
+  revalidateTag("matches");
+  revalidatePath("/", "layout");
+  redirect("/matches?msg=" + encodeURIComponent(msg));
 }
 
 export async function restoreMatchesAction(form: FormData) {

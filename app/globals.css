@@ -1043,8 +1043,6 @@ body { padding-bottom: env(safe-area-inset-bottom); }
 }
 
 /* ---------- Admin: Matches entfernen ---------- */
-.site-foot { padding-top: 24px; padding-bottom: 24px; text-align: right; font-size: 14px; }
-.site-foot a { color: var(--muted); }
 .adm-list { max-height: 460px; overflow-y: auto; margin: 10px 0; border-top: 1px solid var(--line-strong); }
 .adm-row { display: grid; grid-template-columns: auto 110px 1fr 70px 1fr; gap: 12px; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--line-strong); cursor: pointer; }
 .adm-row:has(input:checked) { background: oklch(0.65 0.2 20 / 18%); }
@@ -1056,3 +1054,20 @@ body { padding-bottom: env(safe-area-inset-bottom); }
   .adm-row .adm-date { grid-column: 2 / -1; }
   .adm-row input { grid-row: span 2; }
 }
+
+/* Admin: "Entfernen" direkt am Match */
+.adm-x { grid-column: 1 / -1; justify-self: end; text-align: right; font-size: 14px; }
+.adm-x summary { list-style: none; cursor: pointer; color: var(--muted); }
+.adm-x summary::-webkit-details-marker { display: none; }
+.adm-x[open] summary { margin-bottom: 6px; }
+.adm-x button { padding: 5px 12px; font-size: 13px; border-color: oklch(0.65 0.2 20); color: oklch(0.75 0.18 20); }
+
+/* Anmelden oben rechts (außerhalb von .nav-inner, sonst wird das Fenster abgeschnitten) */
+.nav { padding-right: 60px; }
+@media (min-width: 1800px) { .nav { padding-left: 60px; } }
+.login-box { position: absolute; right: max(16px, env(safe-area-inset-right)); top: calc(env(safe-area-inset-top) + 50% - env(safe-area-inset-top) / 2); transform: translateY(-50%); z-index: 50; }
+.login-btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; clip-path: none; border-radius: 50%; border: 1px solid var(--line-strong); background: oklch(0.82 0.15 200 / 10%); color: var(--accent); }
+.login-btn.on { border-color: var(--gold); color: var(--gold); }
+.login-pop { position: absolute; right: 0; top: calc(100% + 10px); width: 260px; display: grid; gap: 10px; padding: 16px; background: oklch(0.15 0.035 270); border: 1px solid var(--line-strong); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); }
+.login-pop input { width: 100%; box-sizing: border-box; }
+.login-pop form button { width: 100%; }

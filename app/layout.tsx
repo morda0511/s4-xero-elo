@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Orbitron, Rajdhani } from "next/font/google";
 import Link from "next/link";
+import { LoginBox } from "@/components/LoginBox";
 import { NavLinks } from "@/components/NavLinks";
 import { RegisterSW } from "@/components/RegisterSW";
+import { isAdmin } from "@/lib/auth";
 import "./globals.css";
 
 const orbitron = Orbitron({ subsets: ["latin"], weight: ["500", "700", "900"], variable: "--font-orbitron", display: "swap" });
@@ -31,7 +33,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#0b0d1c", colorScheme: "dark", viewportFit: "cover" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const admin = await isAdmin();
   return (
     <html lang="de" className={`${orbitron.variable} ${rajdhani.variable}`}>
       <body>
@@ -44,13 +47,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <NavLinks />
           </div>
+          <LoginBox admin={admin} />
         </nav>
         <main className="container">{children}</main>
-        <footer className="container site-foot">
-          <Link href="/admin" prefetch={false}>
-            Admin
-          </Link>
-        </footer>
       </body>
     </html>
   );

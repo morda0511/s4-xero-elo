@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RemoveMatch } from "@/components/RemoveMatch";
 import { dateShort, playerHref } from "@/lib/format";
 import type { ProcessedMatch } from "@/lib/types";
 
@@ -8,7 +9,7 @@ const num = (v: number | null | undefined) => (v == null ? "–" : String(v));
  * Kompakte Match-Zeile. `focus` hebt einen Spieler + seine ELO-Änderung hervor.
  * `rich` (Matches-Seite): ELO-Änderung bei jedem Spieler, Überraschungs-Animation und aufklappbare Details.
  */
-export function MatchRow({ m, focus, q, showDate = false, rich = false }: { m: ProcessedMatch; focus?: string; q?: string; showDate?: boolean; rich?: boolean }) {
+export function MatchRow({ m, focus, q, showDate = false, rich = false, admin = false }: { m: ProcessedMatch; focus?: string; q?: string; showDate?: boolean; rich?: boolean; admin?: boolean }) {
   // MVP = höchster Score im Match (wie in der Wertung)
   const top = Math.max(0, ...m.players.map((p) => p.score ?? 0));
   const mvp = (p: { score?: number | null }) => top > 0 && (p.score ?? 0) === top;
@@ -124,6 +125,7 @@ export function MatchRow({ m, focus, q, showDate = false, rich = false }: { m: P
           </Link>
         </details>
       )}
+      {admin && <RemoveMatch id={m.id} />}
     </div>
   );
 }

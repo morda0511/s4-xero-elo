@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { RemoveMatch } from "@/components/RemoveMatch";
 import { PlayerLink } from "@/components/ui";
+import { isAdmin } from "@/lib/auth";
 import { getDataset, seasonQuery } from "@/lib/data";
 import { dateTime, pct, signed } from "@/lib/format";
 
@@ -23,6 +25,7 @@ export default async function MatchPage({
   }
   if (!m) notFound();
   const q = seasonQuery(ds);
+  const admin = await isAdmin();
   const top = Math.max(...m.players.map((p) => p.score));
   const topTd = Math.max(0, ...m.players.map((p) => p.touchdowns ?? 0));
   const favA = m.winProbA >= 0.5;
@@ -98,6 +101,7 @@ export default async function MatchPage({
             {m.map ? ` · ${m.map}` : ""}
           </p>
         </div>
+        {admin && <RemoveMatch id={m.id} />}
       </div>
       <div className="card" style={{ marginBottom: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 8 }}>

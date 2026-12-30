@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { MatchGrid } from "@/components/MatchGrid";
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { DemoBanner } from "@/components/ui";
+import { isAdmin } from "@/lib/auth";
 import { ALL_TIME, getDataset, seasonQuery } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -13,10 +14,11 @@ const PER_PAGE = 48;
 export default async function Matches({
   searchParams,
 }: {
-  searchParams: Promise<{ season?: string; player?: string; map?: string; page?: string }>;
+  searchParams: Promise<{ season?: string; player?: string; map?: string; page?: string; msg?: string }>;
 }) {
   const sp = await searchParams;
   const ds = await getDataset(sp.season);
+  const admin = await isAdmin();
   const q = seasonQuery(ds);
   const maps = [...new Set(ds.matches.map((m) => m.map).filter(Boolean) as string[])].sort();
   const players = [...ds.players.keys()].sort((a, b) => a.localeCompare(b));
@@ -80,8 +82,18 @@ export default async function Matches({
         </div>
       </section>
 
+      {sp.msg && admin && <div className="banner">{sp.msg}</div>}
+      {admin && (
+        <p className="muted">
+          Admin-Modus ·{" "}
+          <Link className="link" href="/admin">
+            Entfernte Matches zurückholen
+          </Link>
+        </p>
+      )}
+
       {shown.length ? (
-        <MatchGrid matches={shown} focus={sp.player} q={q} />
+        <MatchGrid matches={shown} focus={sp.player} q={q} admin={admin} />
       ) : (
         <div className="card">
           <p className="muted" style={{ margin: 0 }}>
