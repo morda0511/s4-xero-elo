@@ -50,7 +50,6 @@ export default async function Leaderboard({
   const all = [...ds.players.values()];
   const placed = all.filter((p) => p.games >= ELO_CONFIG.minGamesForTier);
   const list = (showAll ? all : placed).sort((a, b) => SORTS[sort](b) - SORTS[sort](a) || b.elo - a.elo);
-  const eloRank = new Map([...placed].sort((a, b) => b.elo - a.elo).map((p, i) => [p.name, i + 1]));
 
   // Highlights
   const weekAgo = Date.now() - 7 * 86400_000;
@@ -81,7 +80,10 @@ export default async function Leaderboard({
     const g = gainOf.get(p.name) ?? 0;
     return [p.streak >= 3 ? `${p.streak} Siege in Folge` : null, g > 0 ? `${signed(g)} diese Woche` : null].filter(Boolean).join(" · ");
   };
-  const podium = [...placed].sort((a, b) => b.elo - a.elo).slice(0, 5);
+  // Direkt nach einem Reset stehen alle gleich: dann noch kein Podium.
+  const fresh = !!ds.season?.reset && all.every((p) => !p.history.length);
+  const eloRank = new Map((fresh ? [] : [...placed]).sort((a, b) => b.elo - a.elo).map((p, i) => [p.name, i + 1]));
+  const podium = fresh ? [] : [...placed].sort((a, b) => b.elo - a.elo).slice(0, 5);
   // Anordnung: #4 #2 #1 #3 #5 (Platz 1 in der Mitte, etwas höher)
   const podiumOrder = [3, 1, 0, 2, 4].map((i) => podium[i]).filter(Boolean);
 

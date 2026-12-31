@@ -125,7 +125,8 @@ export function seenTimes(): Map<string, string> {
 export function staticSeasons(): Season[] {
   return [
     { id: "s1", name: "Season 1", startsAt: "2025-11-01T00:00:00Z", endsAt: "2026-09-24T23:59:59Z" },
-    { id: "s2", name: "Season 2", startsAt: "2026-09-25T00:00:00Z", endsAt: null },
+    { id: "s2", name: "Season 2", startsAt: "2026-09-25T00:00:00Z", endsAt: "2026-12-31T23:59:59Z" },
+    { id: "s3", name: "Season 3", startsAt: "2027-01-01T00:00:00Z", endsAt: null, reset: true },
   ];
 }
 

@@ -36,6 +36,8 @@ export interface Season {
   name: string;
   startsAt: string; // ISO
   endsAt: string | null; // null = laufend
+  /** true = ab hier starten alle wieder bei der Start-ELO. */
+  reset?: boolean;
 }
 
 export interface EloDelta {

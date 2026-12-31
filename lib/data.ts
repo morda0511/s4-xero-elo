@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { hasDb, loadCrewFromDb, loadMatchesFromDb, loadSeasonsFromDb } from "./db";
 import { demoMatches, demoSeasons } from "./demo";
 import { ELO_CONFIG } from "./config";
-import { processMatches, type EloResult } from "./elo";
+import { emptyStats, processMatches, type EloResult } from "./elo";
 import { listExcluded } from "./excludeStore";
 import { roleStats, type RoleStats } from "./roles";
 import { STATIC_CREW, STATIC_GUESTS, staticMatches, staticSeasons } from "./sources/static";
@@ -67,7 +67,9 @@ export function currentSeason(seasons: Season[]): Season | null {
 }
 
 export async function getDataset(seasonParam?: string | null): Promise<Dataset> {
-  const { matches: rawMatches, seasons, crew, guests, demo } = await loadRaw();
+  const { matches: rawMatches, seasons: allSeasons, crew, guests, demo } = await loadRaw();
+  // Seasons, die noch nicht angefangen haben, bleiben unsichtbar.
+  const seasons = allSeasons.filter((s) => new Date(s.startsAt).getTime() <= Date.now());
   const matches = crewFilter(rawMatches, crew, guests);
   let season: Season | null;
   if (seasonParam === ALL_TIME) season = null;
@@ -81,9 +83,38 @@ export async function getDataset(seasonParam?: string | null): Promise<Dataset> 
       })
     : matches;
 
-  // Die ELO läuft über alle Seasons durch: Matches vor der gewählten Season bestimmen nur die Start-ELO.
-  const warmup = season ? matches.filter((m) => new Date(m.playedAt).getTime() < new Date(season!.startsAt).getTime()) : [];
+  // Die ELO läuft über die Seasons durch (seit dem letzten Reset): frühere Matches bestimmen nur die Start-ELO.
+  // Die Allzeit-Wertung läuft immer ohne Reset.
+  let warmup: Match[] = [];
+  if (season) {
+    const to = new Date(season.startsAt).getTime();
+    const from = Math.max(0, ...seasons.filter((s) => s.reset && new Date(s.startsAt).getTime() <= to).map((s) => new Date(s.startsAt).getTime()));
+    warmup = matches.filter((m) => {
+      const t = new Date(m.playedAt).getTime();
+      return t >= from && t < to;
+    });
+  }
   const result = processMatches(filtered, ELO_CONFIG, warmup);
+  // In einer Reset-Season wird nur die ELO zurückgesetzt: Winrate, K/D, Matches usw. laufen weiter.
+  let shown = filtered;
+  if (season?.reset) {
+    const end = season.endsAt ? new Date(season.endsAt).getTime() : Infinity;
+    shown = matches.filter((m) => new Date(m.playedAt).getTime() <= end);
+    const career = processMatches(shown, ELO_CONFIG);
+    const names = new Map([...crew, ...career.players.keys()].map((n) => [n.toLowerCase(), n]));
+    const start = ELO_CONFIG.startElo;
+    const seasonPlayers = new Map([...result.players].map(([n, p]) => [n.toLowerCase(), p]));
+    result.players = new Map(
+      [...names.values()].map((name) => {
+        const stats = career.players.get(name) ?? emptyStats(name, start);
+        const now = seasonPlayers.get(name.toLowerCase()) ?? emptyStats(name, start);
+        return [name, { ...stats, elo: now.elo, peakElo: now.peakElo, lowestElo: now.lowestElo, history: now.history }];
+      }),
+    );
+    // Matches dieser Season zeigen die neue ELO, ältere die ELO von damals.
+    const fresh = new Map(result.matches.map((m) => [m.id, m]));
+    result.matches = career.matches.map((m) => fresh.get(m.id) ?? m);
+  }
   if (crew.length) {
     // Gäste (bei CREW_MIN_SHARE < 1) zählen fürs Rating mit, tauchen aber nirgends als Spieler auf
     const set = new Set(crew.map((c) => c.toLowerCase()));
@@ -93,7 +124,7 @@ export async function getDataset(seasonParam?: string | null): Promise<Dataset> 
       for (const k of Object.keys(p.opponents)) if (!set.has(k.toLowerCase())) delete p.opponents[k];
     }
   }
-  const roles = roleStats(filtered);
+  const roles = roleStats(shown);
   return { ...result, roles, seasons, season, crew, demo };
 }
 

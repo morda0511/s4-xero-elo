@@ -1,6 +1,6 @@
 /** Alle Stellschrauben des Rating-Systems an einem Ort. */
 export const ELO_CONFIG = {
-  /** Start-ELO jedes neuen Spielers (wie auf der alten Seite). Die ELO läuft über alle Seasons durch, kein Reset. */
+  /** Start-ELO jedes neuen Spielers (wie auf der alten Seite). Die ELO läuft über die Seasons durch, außer eine Season hat `reset: true`. */
   startElo: 1500,
   /** K-Faktor (konstant). */
   k: 32,

@@ -79,7 +79,7 @@ export default async function Seasons() {
                 {s.name} {!s.endsAt && <span className="chip">laufend</span>}
               </h2>
               <span className="muted" style={{ fontSize: 13 }}>
-                {fmt(s.startsAt)} – {s.endsAt ? fmt(s.endsAt) : "heute"} · {ds.matches.length} Matches ·{" "}
+                {fmt(s.startsAt)} – {s.endsAt ? fmt(s.endsAt) : "heute"} · {ds.matches.filter((m) => m.playedAt >= s.startsAt.slice(0, 10) && (!s.endsAt || m.playedAt <= s.endsAt)).length} Matches ·{" "}
                 <Link className="link" href={`/?season=${s.id}`}>
                   Rangliste →
                 </Link>

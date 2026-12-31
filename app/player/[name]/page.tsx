@@ -34,10 +34,10 @@ export default async function PlayerPage({
   const q = seasonQuery(ds);
   const p = ds.players.get(name);
 
-  if (!p) {
+  if (!p || !p.games) {
     // Spieler existiert evtl. nur in einer anderen Saison
     const any = await getDataset(ALL_TIME);
-    if (!any.players.has(name)) notFound();
+    if (!p && !any.players.has(name)) notFound();
     return (
       <>
         <div className="page-head">

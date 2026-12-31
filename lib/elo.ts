@@ -8,7 +8,7 @@ export function expected(eloA: number, eloB: number): number {
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
-function emptyStats(name: string, start: number): PlayerStats {
+export function emptyStats(name: string, start: number): PlayerStats {
   return {
     name,
     elo: start,
@@ -52,7 +52,7 @@ export function processMatches(input: Match[], cfg = ELO_CONFIG, warmup: Match[]
     (a, b) => new Date(a.playedAt).getTime() - new Date(b.playedAt).getTime() || a.id.localeCompare(b.id),
   );
   const players = new Map<string, PlayerStats>();
-  // Die ELO läuft über alle Seasons durch: frühere Matches (Vorlauf) bestimmen nur den Startwert, zählen aber nicht in die Statistik.
+  // Die ELO läuft über die Seasons durch: frühere Matches (Vorlauf) bestimmen nur den Startwert, zählen aber nicht in die Statistik.
   const startRating = new Map<string, number>();
   if (warmup.length) for (const [n, p] of processMatches(warmup, cfg).players) startRating.set(n, p.elo);
   const get = (n: string) => {
