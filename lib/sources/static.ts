@@ -70,6 +70,7 @@ const totalKills = (p: RawPlayer) => (p.kills == null ? null : p.kills + (p.offe
 
 /** `excluded` = Match-IDs, die im Admin-Bereich entfernt wurden (data/excluded.json), z. B. Challenge-Runden. */
 export function staticMatches(excluded: ReadonlySet<string> = new Set(excludedFile.excluded as string[])): Match[] {
+  const starts = startTimes();
   const list = (raw as unknown as { matches: StoredMatch[] }).matches;
   const out: Match[] = [];
   const seen = new Set<string>();
@@ -86,6 +87,7 @@ export function staticMatches(excluded: ReadonlySet<string> = new Set(excludedFi
       id: m.id,
       // Datei ist chronologisch; Uhrzeit fehlt teils → Index sorgt für stabile Reihenfolge am selben Tag
       playedAt: new Date(Date.parse(`${m.date}T12:00:00Z`) + i * 1000).toISOString(),
+      startedAt: starts.get(m.id),
       map: m.map,
       mode: "TD",
       scoreA: m.score[0],
@@ -116,10 +118,32 @@ export function staticMatches(excluded: ReadonlySet<string> = new Set(excludedFi
   return out;
 }
 
-/** Uhrzeit, zu der der Sync ein Match zuerst gesehen hat (Xero liefert selbst keine). Nur wenn sie zum Match-Tag passt. */
-export function seenTimes(): Map<string, string> {
+/**
+ * Geschätzter Beginn pro Match. Xero liefert keine Uhrzeit: gerechnet wird
+ * "Sync hat das Match zuerst gesehen" minus Spieldauer, auf 5 Minuten gerundet.
+ * Erst ab Dezember 2026 (seitdem läuft der Sync zuverlässig alle 5 Minuten). Kamen mehr als
+ * zwei Matches auf einmal rein (Nachtrag), ist die Zeit unbekannt.
+ */
+function startTimes(): Map<string, string> {
   const list = (raw as unknown as { matches: StoredMatch[] }).matches;
-  return new Map(list.filter((m) => m.seenAt?.startsWith(m.date)).map((m) => [m.id, m.seenAt!]));
+  const batches = new Map<string, StoredMatch[]>();
+  for (const m of list) {
+    if (!m.seenAt || m.seenAt < "2026-12-01" || !m.durationSec) continue;
+    const key = m.seenAt.slice(0, 16);
+    batches.set(key, [...(batches.get(key) ?? []), m]);
+  }
+  const step = 5 * 60_000;
+  const out = new Map<string, string>();
+  for (const batch of batches.values()) {
+    if (batch.length > 2) continue;
+    // Im Schnitt vergehen gut 2 Minuten, bis der Sync ein beendetes Match sieht.
+    let end = Date.parse(batch[0].seenAt!) - 2 * 60_000;
+    for (const m of [...batch].reverse()) {
+      end -= m.durationSec! * 1000;
+      out.set(m.id, new Date(Math.round(end / step) * step).toISOString());
+    }
+  }
+  return out;
 }
 
 export function staticSeasons(): Season[] {

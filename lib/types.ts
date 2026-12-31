@@ -22,6 +22,8 @@ export interface MatchPlayer {
 export interface Match {
   id: string;
   playedAt: string; // ISO
+  /** Geschätzter Beginn (ISO), nur wenn bekannt. playedAt enthält keine echte Uhrzeit. */
+  startedAt?: string;
   map?: string | null;
   mode?: string | null; // "TD"
   scoreA: number;

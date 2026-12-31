@@ -4,7 +4,7 @@ import { RemoveMatch } from "@/components/RemoveMatch";
 import { PlayerLink } from "@/components/ui";
 import { isAdmin } from "@/lib/auth";
 import { getDataset, seasonQuery } from "@/lib/data";
-import { dateTime, pct, signed } from "@/lib/format";
+import { clock, dateShort, pct, signed } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -97,7 +97,8 @@ export default async function MatchPage({
             {upset && <span className="chip" style={{ marginLeft: 10, verticalAlign: "middle" }}>Überraschung!</span>}
           </h1>
           <p className="sub">
-            {dateTime(m.playedAt)} · {m.mode ?? "TD"}
+            {dateShort(m.playedAt)}
+            {m.startedAt ? `, ${clock(m.startedAt)} Uhr` : ""} · {m.mode ?? "TD"}
             {m.map ? ` · ${m.map}` : ""}
           </p>
         </div>

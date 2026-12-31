@@ -2,7 +2,8 @@ import Link from "next/link";
 import { excludeMatchesAction, restoreMatchesAction } from "@/app/admin/actions";
 import { crewFilter } from "@/lib/data";
 import { listExcluded } from "@/lib/excludeStore";
-import { seenTimes, STATIC_CREW, staticMatches } from "@/lib/sources/static";
+import { clock } from "@/lib/format";
+import { STATIC_CREW, staticMatches } from "@/lib/sources/static";
 import type { Match } from "@/lib/types";
 
 const LIMIT = 40;
@@ -18,17 +19,15 @@ export async function AdminMatches({ showAll, canEdit }: { showAll: boolean; can
   const all = crewFilter(staticMatches(new Set()), STATIC_CREW).reverse(); // neueste zuerst
   const active = all.filter((m) => !excluded.has(m.id));
   const removed = all.filter((m) => excluded.has(m.id));
-  const times = seenTimes();
 
   const row = (m: Match) => {
-    const seen = times.get(m.id);
     const team = (t: "A" | "B") => m.players.filter((p) => p.team === t).map((p) => p.name).join(", ");
     return (
       <label key={m.id} className="adm-row">
         <input type="checkbox" name="id" value={m.id} disabled={!canEdit} />
         <span className="adm-date muted">
           {new Date(m.playedAt).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "UTC" })}
-          {seen ? ` ${new Date(seen).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" })}` : ""}
+          {m.startedAt ? ` ${clock(m.startedAt)}` : ""}
         </span>
         <span className={m.winner === "A" ? "pos" : "neg"}>{team("A")}</span>
         <span className="adm-score">

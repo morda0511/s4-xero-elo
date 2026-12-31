@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RemoveMatch } from "@/components/RemoveMatch";
-import { dateShort, playerHref } from "@/lib/format";
+import { clock, dateShort, playerHref } from "@/lib/format";
 import type { ProcessedMatch } from "@/lib/types";
 
 const num = (v: number | null | undefined) => (v == null ? "–" : String(v));
@@ -88,7 +88,7 @@ export function MatchRow({ m, focus, q, showDate = false, rich = false, admin = 
         <span className="muted"> : </span>
         <span className={m.winner === "B" ? "team-b" : ""}>{m.scoreB}</span>
         <small>
-          {[showDate ? dateShort(m.playedAt) : null, m.map].filter(Boolean).join(" · ")}
+          {[showDate ? dateShort(m.playedAt) : null, m.startedAt ? clock(m.startedAt) : null, m.map].filter(Boolean).join(" · ")}
           {fd && (
             <>
               {" · "}

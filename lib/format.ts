@@ -18,6 +18,9 @@ export function dateShort(iso: string) {
   return new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", timeZone: "Europe/Berlin" });
 }
 
+/** Ungefähre Uhrzeit, z. B. "ca. 22:40". */
+export const clock = (iso: string) => `ca. ${new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" })}`;
+
 /** Schlüssel + Überschrift für die Gruppierung nach Tag. */
 export const dayKey = (iso: string) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 export function dayLabel(iso: string) {
