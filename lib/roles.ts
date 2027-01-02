@@ -5,7 +5,7 @@ import type { Match, MatchPlayer } from "./types";
  * Berechnet aus den Xero-Details (Offense, Defense, Rebounds, Touchdowns, Kills …), jeweils relativ zum
  * Schnitt des eigenen Teams im selben Match. So sind 2v2 und 4v4 vergleichbar (1,0 = genau Teamschnitt).
  */
-export type Role = "Runner" | "Verteidiger" | "Bodyguard" | "Fragger" | "Allrounder";
+export type Role = "Runner" | "Verteidiger" | "Bodyguard" | "Fragger" | "Allrounder" | "Slipper";
 
 export const ROLES: Role[] = ["Runner", "Verteidiger", "Bodyguard", "Fragger", "Allrounder"];
 
@@ -15,6 +15,7 @@ export const ROLE_INFO: Record<Role, string> = {
   Bodyguard: "Der Beschützer vom Fumbi-Träger. Räumt Gegner weg und macht den Weg frei.",
   Fragger: "Geht auf Kills. Räumt Gegner ab und holt mehr Kills und Assists als der Rest vom Team.",
   Allrounder: "Flexibel und vielseitig. Übernimmt je nach Situation jede Aufgabe im Team, ohne sich auf eine festzulegen.",
+  Slipper: "Fun-Rolle. Rutscht lässig durchs Match, wie auf Hausschuhen.",
 };
 
 export const ROLE_COLOR: Record<Role, string> = {
@@ -23,7 +24,11 @@ export const ROLE_COLOR: Record<Role, string> = {
   Bodyguard: "#b06bff",
   Fragger: "#ff5d73",
   Allrounder: "#f5c542",
+  Slipper: "#ff8ad1",
 };
+
+/** Fun-Rollen: ersetzen bei diesen Spielern (klein geschrieben) die berechnete Rolle. */
+const FUN_ROLES: Record<string, Role> = { kesny: "Slipper" };
 
 /** Unter so vielen Matches mit Xero-Details wird keine Rolle vergeben. */
 export const MIN_ROLE_GAMES = 5;
@@ -84,7 +89,7 @@ export function roleStats(matches: Match[]): Map<string, RoleStats> {
   for (const [name, t] of totals) {
     const index = zero();
     for (const m of METRICS) index[m] = t.team[m] > 0 ? t.own[m] / t.team[m] : 1;
-    out.set(name, { name, games: t.games, index, role: t.games >= MIN_ROLE_GAMES ? roleOf(index) : null });
+    out.set(name, { name, games: t.games, index, role: FUN_ROLES[name.toLowerCase()] ?? (t.games >= MIN_ROLE_GAMES ? roleOf(index) : null) });
   }
   return out;
 }
